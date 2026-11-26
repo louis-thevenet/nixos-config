@@ -133,6 +133,7 @@ in
               xkb.layout = "fr,fr";
               numlock = true;
             };
+            touchpad.tap = true;
             focus-follows-mouse.enable = true;
           };
 
