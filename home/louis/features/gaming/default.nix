@@ -13,8 +13,8 @@ in
   home.packages = mkIf cfg.gaming.enable (
     with pkgs;
     [
-      vintagestory
-      prismlauncher
+      # vintagestory
+      # prismlauncher
     ]
   );
 }

@@ -37,12 +37,12 @@ in
       kdePackages.okular
       tor-browser
       obs-studio
-      gimp
+      # gimp
       kdePackages.dolphin
-      todoist-electron
-      obsidian
-      lmstudio
-      nodejs # for mcp servers
+      # todoist-electron
+      # obsidian
+      # lmstudio
+      # nodejs # for mcp servers
       nextcloud-client
     ]
   );
