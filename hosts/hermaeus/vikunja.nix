@@ -5,7 +5,7 @@ let
   port = 3456;
 in
 {
-  imports = [ ./vikunja-matrix ];
+  imports = [ ./vikunja-ntfy ];
 
   services = {
     vikunja = {
