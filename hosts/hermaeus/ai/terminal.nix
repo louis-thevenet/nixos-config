@@ -52,6 +52,24 @@ in
         codex
         gitMinimal
       ];
+      # The terminal mounts its own writable store, without the host daemon.
+      nix = {
+        enable = true;
+        daemon.enable = false;
+        settings = {
+          experimental-features = [
+            "nix-command"
+            "flakes"
+          ];
+          build-users-group = "";
+          # Builds run as ai under the service/container restrictions. Nspawn's
+          # protected /proc prevents an additional Nix build sandbox.
+          sandbox = false;
+          max-jobs = 2;
+          cores = 2;
+        };
+      };
+      environment.variables.NIX_REMOTE = lib.mkForce "local";
       environment.etc."codex/config.toml".text = ''
         forced_login_method = "chatgpt"
         cli_auth_credentials_store = "file"
@@ -71,10 +89,12 @@ in
           bash
           coreutils
           ripgrep
+          nix
         ];
         environment = {
           HOME = "/home/ai";
           SHELL = "${pkgs.bash}/bin/bash";
+          NIX_REMOTE = "local";
           OPEN_TERMINAL_START_DIR = "/home/ai/workspace";
           OPEN_TERMINAL_ENABLE_BROWSER = "false";
           OPEN_TERMINAL_ENABLE_DESKTOP = "false";
@@ -84,18 +104,42 @@ in
           mkdir -p /home/ai/.codex /home/ai/workspace
           # Keep the policy declarative while credentials stay in the home.
           ln -sfn /etc/codex/config.toml /home/ai/.codex/config.toml
+
+          privateRoot=/home/ai/.local/share/nix/root
+          sourceState=/home/ai/.local/share/nix/source-state
+          mkdir -p "$sourceState" "$privateRoot/nix/var/nix/gcroots"
+          ln -sfn /nix/var/nix/db "$sourceState/db"
+          systemPath=$(readlink -f /run/current-system)
+          # Seed only the deployed container closure, reading the shared DB
+          # without its daemon. Locally built system paths are unsigned.
+          nix --store "local?root=$privateRoot" \
+            --extra-experimental-features read-only-local-store copy \
+            --no-check-sigs --from "local?read-only=true&state=$sourceState" \
+            "$systemPath"
+          ln -sfn "$systemPath" "$privateRoot/nix/var/nix/gcroots/terminal-system"
         '';
         serviceConfig = {
           User = "ai";
           Group = "ai";
           WorkingDirectory = "/home/ai";
           EnvironmentFile = "/etc/open-terminal.env";
-          ExecStart = "${lib.getExe pkgs.open-terminal} run --host ${network.terminal} --port 8000";
+          # A private mount at /nix avoids the extra PID namespace required by
+          # relocated-store builds; the host store remains read-only outside.
+          ExecStart = lib.concatStringsSep " " [
+            "${pkgs.bubblewrap}/bin/bwrap"
+            "--unshare-user --die-with-parent"
+            "--ro-bind / / --bind /home/ai /home/ai"
+            "--bind /home/ai/.local/share/nix/root/nix /nix"
+            "--tmpfs /tmp --dev-bind /dev /dev"
+            "--setenv NIX_REMOTE local"
+            "${lib.getExe pkgs.open-terminal} run --host ${network.terminal} --port 8000"
+          ];
           Restart = "on-failure";
           UMask = "0077";
           NoNewPrivileges = true;
           ProtectSystem = "strict";
           ReadWritePaths = [ "/home/ai" ];
+          InaccessiblePaths = [ "-/nix/var/nix/daemon-socket" ];
           PrivateTmp = true;
           PrivateDevices = true;
           ProtectKernelTunables = true;
