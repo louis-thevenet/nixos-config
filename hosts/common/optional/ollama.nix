@@ -10,7 +10,6 @@
     environmentVariables = {
       OLLAMA_NUM_PARALLEL = "1";
       OLLAMA_MAX_LOADED_MODELS = "1";
-      OLLAMA_CONTEXT_LENGTH = "8192";
       OLLAMA_KEEP_ALIVE = "5m";
     };
   };
