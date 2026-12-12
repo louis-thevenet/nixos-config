@@ -20,7 +20,7 @@ in
 
     [server]
     pages = "tcp/127.0.0.1:3001"
-    caddy = "tcp/127.0.0.1:3002"
+    proxy = "tcp/127.0.0.1:3002"
     metrics = "tcp/127.0.0.1:3003"
 
     [limits]
