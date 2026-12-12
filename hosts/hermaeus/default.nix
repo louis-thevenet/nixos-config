@@ -23,6 +23,7 @@ in
     ./forgejo.nix
     ./vikunja.nix
     ./uptime-kuma.nix
+    ./magnus-wake.nix
     ../common/global
   ];
   networking.hostName = "hermaeus";
