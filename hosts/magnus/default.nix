@@ -48,4 +48,6 @@
     xserver.videoDrivers = [ "amdgpu" ];
   };
   programs.steam.enable = true;
+  hardware.amdgpu.overdrive.enable = true;
+  services.lact.enable = true;
 }
