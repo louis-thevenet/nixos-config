@@ -13,6 +13,7 @@ in
     ./proxy.nix
     ./secrets.nix
     ./terminal.nix
+    ./web-search.nix
   ];
 
   hardware.graphics.enable = true;
