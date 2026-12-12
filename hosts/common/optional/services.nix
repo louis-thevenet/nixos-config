@@ -1,6 +1,7 @@
 _: {
   programs.dconf.enable = true;
   services = {
+    speechd.enable = true;
     printing.enable = true;
     pulseaudio.enable = false;
     gnome.gnome-keyring.enable = true;
