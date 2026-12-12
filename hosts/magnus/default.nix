@@ -13,6 +13,7 @@
     ./sunshine.nix
     ./remote-unlock.nix
     ./network.nix
+    ./session.nix
     ../common/global
     ../common/optional/services.nix
     ../common/optional/stylix.nix
