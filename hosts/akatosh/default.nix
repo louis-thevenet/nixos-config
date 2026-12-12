@@ -1,4 +1,4 @@
-_: {
+{ pkgs, ... }: {
   imports = [
     ./hardware-configuration.nix
     ./sops.nix
@@ -15,6 +15,8 @@ _: {
 
   ];
   networking.hostName = "akatosh";
+
+  environment.systemPackages = [ pkgs.moonlight-qt ];
 
   networking.firewall.allowedTCPPorts = [
     1234 # Lmstudio

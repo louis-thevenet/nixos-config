@@ -10,6 +10,7 @@
     ./gamma.nix
     ./sops.nix
     ./vr.nix
+    ./sunshine.nix
     ../common/global
     ../common/optional/services.nix
     ../common/optional/stylix.nix
@@ -20,6 +21,8 @@
   ];
   networking.hostName = "magnus";
   networking.firewall.allowedTCPPorts = [ 25565 ]; # Minecraft
+  networking.interfaces.enp6s0.wakeOnLan.enable = true;
+
   networking.hosts = {
     "192.168.1.183" = [
       "db.ltvnt.com"
