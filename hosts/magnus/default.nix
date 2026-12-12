@@ -6,6 +6,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./ai.nix
     ./gamma.nix
     ./sops.nix
     ./vr.nix

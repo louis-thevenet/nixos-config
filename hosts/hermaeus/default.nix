@@ -18,6 +18,7 @@ in
     ./collabora.nix
     ./jellyfin.nix
     ./nginx.nix
+    ./ai
     ./matrix-conduit.nix
     ./forgejo.nix
     ./vikunja.nix
@@ -47,7 +48,7 @@ in
   security.rtkit.enable = true;
   networking = {
     networkmanager.enable = true;
-    firewall.enable = lib.mkForce false;
+    firewall.enable = true;
   };
   documentation.man.cache.enable = false;
   system.stateVersion = "26.05";
