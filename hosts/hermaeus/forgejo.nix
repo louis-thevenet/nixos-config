@@ -85,6 +85,25 @@ in
       };
     };
 
+    gitea-actions-runner.instances.hermaeus-nix = {
+      enable = true;
+      name = "hermaeus-nix";
+      url = "http://127.0.0.1:${toString httpPort}";
+      tokenFile = config.sops.secrets."forgejo-actions-runner-token".path;
+      labels = [ "nix:host" ];
+      hostPackages = with pkgs; [
+        bash
+        coreutils
+        curl
+        gawk
+        gitMinimal
+        gnused
+        config.nix.package
+        nodejs
+        wget
+      ];
+    };
+
     nginx.virtualHosts.${domain} = {
       forceSSL = true;
       enableACME = true;
