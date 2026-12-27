@@ -21,6 +21,7 @@ in
     ./ai
     ./matrix-conduit.nix
     ./forgejo.nix
+    ./harmonia.nix
     ./vikunja.nix
     ./uptime-kuma.nix
     ./magnus-wake.nix
