@@ -13,6 +13,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    command-center = {
+      url = "git+https://git.ltvnt.com/louis-thevenet/eww-launcher.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     impermanence.url = "github:nix-community/impermanence";
 
     disko = {

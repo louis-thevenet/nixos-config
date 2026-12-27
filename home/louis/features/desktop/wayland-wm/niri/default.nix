@@ -82,13 +82,11 @@ let
   };
 
   toAzerty = n: set: if (builtins.elem n (lib.attrNames set)) then set.${n} else n;
-  albert = lib.getExe pkgs.albert;
-  killall = "${pkgs.killall}/bin/killall";
+  command-center = lib.getExe config.programs.command-center.package;
   brightnessctl = lib.getExe pkgs.brightnessctl;
   wpctl = lib.getExe' pkgs.wireplumber "wpctl";
 
   playerctl = lib.getExe pkgs.playerctl;
-  swaync-client = "${pkgs.swaynotificationcenter}/bin/swaync-client";
   terminal = config.home.sessionVariables.TERMINAL;
   browser = lib.getExe pkgs.firefox;
   hyprlock = lib.getExe pkgs.hyprlock;
@@ -147,10 +145,10 @@ in
               {
                 # Apps
                 "Mod+T".action = spawn terminal;
-                "Mod+D".action = sh "${albert} toggle";
-                "Mod+x".action = sh "${killall} -SIGUSR1 .waybar-wrapped";
+                "Mod+D".action = spawn command-center "toggle";
+                "Mod+x".action = spawn command-center "toggle";
                 "Mod+O".action = sh "${copyq} show";
-                "Mod+W".action = sh "${swaync-client} -t";
+                "Mod+W".action = spawn command-center "notifications";
                 "Mod+B".action = sh browser;
                 "Mod+P".action = sh "${terminal} ${bluetui}";
                 "Mod+S".action = sh "${terminal} ${wiremix}";
@@ -368,15 +366,6 @@ in
               };
               clip-to-geometry = true;
             }
-            {
-              matches = [
-                {
-                  title = "Albert";
-                }
-              ];
-              border.enable = false;
-              focus-ring.enable = false;
-            }
           ];
           environment = {
             DISPLAY = ":0";
@@ -393,9 +382,7 @@ in
             [
               (withCommand (lib.getExe pkgs.discord))
               (withCommand (lib.getExe pkgs.element-desktop))
-              (withCommand (lib.getExe pkgs.albert))
               (withCommand (lib.getExe pkgs.hypridle))
-              (withCommand (lib.getExe' pkgs.swaynotificationcenter "swaync"))
               (withCommand (lib.getExe pkgs.xwayland-satellite))
               (withCommand (lib.getExe pkgs.copyq))
             ]

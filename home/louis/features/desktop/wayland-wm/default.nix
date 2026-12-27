@@ -12,12 +12,11 @@ in
 {
   imports = [
     inputs.xdp-termfilepickers.homeManagerModules.default
-    ./swaync.nix
-    ./waybar.nix
+    inputs.command-center.homeManagerModules.default
+    ./command-center.nix
     ./hyprlock.nix
     ./hypridle.nix
     ./battery.nix
-    ./albert
     ./niri
   ];
   home.packages = mkIf cfg.wayland.enable (

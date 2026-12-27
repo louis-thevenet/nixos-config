@@ -12,9 +12,7 @@ in
 {
   services.darkman =
     let
-      swaync-client = lib.getExe' pkgs.swaynotificationcenter "swaync-client";
       killall = lib.getExe' pkgs.toybox "killall";
-      albert = lib.getExe pkgs.albert;
 
       find-hm-generation =
         let
@@ -40,8 +38,7 @@ in
         concatStringsSep "\n" [
           "$(${find-hm-generation})/${theme}/activate"
           "${killall} -SIGUSR1 hx" # enabled by default
-          (optionalString wayland-cfg.enable "${swaync-client} -rs") # reload CSS for swaync (notification center)
-          (optionalString wayland-cfg.enable "${albert} restart")
+          (optionalString wayland-cfg.enable "${lib.getExe' pkgs.systemd "systemctl"} --user restart command-center.service")
         ];
     in
     mkIf cfg.stylix.enable {

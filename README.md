@@ -6,7 +6,7 @@
 
 ## Features
 
-- Hyprland (Hypridle, Hyprlock, Hyprpaper, Mako, Albert, Swaync, Waybar)
+- Hyprland (Hypridle, Hyprlock, Hyprpaper, Command Center)
 - Niri (with mostly the same wayland DE)
 - Nix Flakes
 - Theme handled by [Stylix](https://github.com/danth/stylix)
@@ -116,7 +116,7 @@ home-config = {
       devTools.enable = true; # tokei, tmux, ...
     };
     desktop.wayland = {
-      enable = true; # contains most of my wayland "DE" (waybar, albert, swaync, ...)
+      enable = true; # contains most of my wayland "DE" (command-center, ...)
       # hyprland = {
       #   enable = true;
       #   nvidia = true;

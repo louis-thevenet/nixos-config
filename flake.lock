@@ -89,6 +89,29 @@
         "type": "github"
       }
     },
+    "command-center": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798384294,
+        "narHash": "sha256-16+lN9CRg5JY62QK3nAd1lWo2QWPADDEjH/nIv9deJo=",
+        "ref": "refs/heads/main",
+        "rev": "64ebded66f21c1f4879afacee284ed84ec5aa070",
+        "revCount": 16,
+        "type": "git",
+        "url": "https://git.ltvnt.com/louis-thevenet/eww-launcher.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.ltvnt.com/louis-thevenet/eww-launcher.git"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1781825982,
@@ -1007,6 +1030,7 @@
     },
     "root": {
       "inputs": {
+        "command-center": "command-center",
         "disko": "disko",
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager",
