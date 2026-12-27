@@ -105,11 +105,11 @@
         "rev": "64ebded66f21c1f4879afacee284ed84ec5aa070",
         "revCount": 16,
         "type": "git",
-        "url": "https://git.ltvnt.com/louis-thevenet/eww-launcher.git"
+        "url": "https://git.ltvnt.com/louis-thevenet/quick-shell-launcher.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.ltvnt.com/louis-thevenet/eww-launcher.git"
+        "url": "https://git.ltvnt.com/louis-thevenet/quick-shell-launcher.git"
       }
     },
     "crane": {

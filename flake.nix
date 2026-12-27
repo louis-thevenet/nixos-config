@@ -14,7 +14,7 @@
     };
 
     command-center = {
-      url = "git+https://git.ltvnt.com/louis-thevenet/eww-launcher.git";
+      url = "git+https://git.ltvnt.com/louis-thevenet/quick-shell-launcher.git";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
