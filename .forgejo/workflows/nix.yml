@@ -1,0 +1,33 @@
+name: Nix builds
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: nix
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [akatosh, magnus, dagon, hermaeus]
+        configuration: [nixos, home-manager]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build configuration
+        env:
+          HOST: ${{ matrix.host }}
+          CONFIGURATION: ${{ matrix.configuration }}
+        run: |
+          set -eu
+          roots="/var/lib/gitea-runner/hermaeus-nix/cache-roots/$GITHUB_REPOSITORY/$CONFIGURATION"
+          mkdir -p "$roots"
+          case "$CONFIGURATION" in
+            nixos) target="nixosConfigurations.$HOST.config.system.build.toplevel" ;;
+            home-manager) target="homeConfigurations.louis@$HOST.activationPackage" ;;
+          esac
+          nix build --no-update-lock-file ".#$target" --out-link "$roots/$HOST"
