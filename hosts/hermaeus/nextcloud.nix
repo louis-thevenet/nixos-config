@@ -77,5 +77,9 @@
         }
       ];
     };
+
+    # Keep Redis on the deployed 8.12 series until stable catches up,
+    # so existing persistence files are not opened by an older server.
+    redis.package = pkgs.unstable.redis;
   };
 }
