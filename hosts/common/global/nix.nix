@@ -15,6 +15,7 @@
         "ca-derivations"
       ];
       auto-optimise-store = true;
+      always-allow-substitutes = config.networking.hostName != "hermaeus";
       trusted-users = [ "louis" ];
       substituters = [
         "https://cache.nixos.org"
