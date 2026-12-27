@@ -91,6 +91,7 @@ in
       url = "http://127.0.0.1:${toString httpPort}";
       tokenFile = config.sops.secrets."forgejo-actions-runner-token".path;
       labels = [ "nix:host" ];
+      settings.runner.timeout = "24h";
       hostPackages = with pkgs; [
         bash
         coreutils
