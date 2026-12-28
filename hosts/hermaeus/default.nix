@@ -42,6 +42,8 @@ in
   networking.firewall.allowedTCPPorts = [
     80
     443
+    17777 # icarus server port
+    27015 # steam query for dedicated servers
   ];
   programs.fish.enable = true;
   programs.dconf.enable = true;
