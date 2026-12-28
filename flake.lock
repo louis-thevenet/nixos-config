@@ -99,11 +99,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798384294,
-        "narHash": "sha256-16+lN9CRg5JY62QK3nAd1lWo2QWPADDEjH/nIv9deJo=",
+        "lastModified": 1798446625,
+        "narHash": "sha256-FPMZWSFblUV8ueT0KQq7LglPY3eu2U/wpV5acCgfG28=",
         "ref": "refs/heads/main",
-        "rev": "64ebded66f21c1f4879afacee284ed84ec5aa070",
-        "revCount": 16,
+        "rev": "52ad7493cfec0f605d1c78d03916793123a41aeb",
+        "revCount": 19,
         "type": "git",
         "url": "https://git.ltvnt.com/louis-thevenet/quick-shell-launcher.git"
       },
