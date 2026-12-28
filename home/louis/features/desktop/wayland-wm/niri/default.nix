@@ -125,6 +125,7 @@ in
   programs =
     if cfg.niri.enable then
       {
+        niri.package = pkgs.niri-unstable;
         niri.settings = {
           input = {
             keyboard = {
@@ -144,9 +145,11 @@ in
             lib.attrsets.mergeAttrsList [
               {
                 # Apps
+                "Mod" = {
+                  release = spawn command-center "toggle";
+                  repeat = false;
+                };
                 "Mod+T".action = spawn terminal;
-                "Mod+D".action = spawn command-center "toggle";
-                "Mod+x".action = spawn command-center "toggle";
                 "Mod+O".action = sh "${copyq} show";
                 "Mod+W".action = spawn command-center "notifications";
                 "Mod+B".action = sh browser;
