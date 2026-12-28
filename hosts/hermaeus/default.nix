@@ -42,6 +42,12 @@ in
   networking.firewall.allowedTCPPorts = [
     80
     443
+    # icarus
+    17777
+  ];
+  networking.firewall.allowedUDPPorts = [
+    # icarus
+    27015
   ];
   programs.fish.enable = true;
   programs.dconf.enable = true;
