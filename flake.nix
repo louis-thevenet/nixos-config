@@ -163,7 +163,18 @@
           phone-boot-image = self.nixosConfigurations.enchilada.config.mobile.outputs.android.android-bootimg;
           phone-debug-boot-image = self.nixosConfigurations.enchilada-debug.config.mobile.outputs.android.android-bootimg;
           phone-kernel = self.nixosConfigurations.enchilada.config.mobile.boot.stage-1.kernel.package;
-          phone-vm = self.nixosConfigurations.enchilada-vm.config.system.build.vm;
+          phone-vm = pkgs.writeShellApplication {
+            name = "phone-vm";
+            runtimeInputs = [ pkgs.sops pkgs.coreutils ];
+            text = ''
+              umask 077
+              PHONE_VM_CREDENTIALS=$(mktemp -d)
+              export PHONE_VM_CREDENTIALS
+              trap 'rm -rf -- "$PHONE_VM_CREDENTIALS"' EXIT
+              sops decrypt --extract '["phone-pin"]' ${./hosts/common/secrets.yaml} > "$PHONE_VM_CREDENTIALS/password-hash"
+              ${self.nixosConfigurations.enchilada-vm.config.system.build.vm}/bin/run-enchilada-vm-vm "$@"
+            '';
+          };
         }
       );
       nixosModules = import ./modules/nixos;
@@ -179,6 +190,7 @@
         enchilada-debug = mkPhone { install = true; debug = true; };
         enchilada-vm = inputs.nixpkgs-phone.lib.nixosSystem {
           system = "x86_64-linux";
+          specialArgs = { inherit (self) inputs outputs; };
           modules = [ ./hosts/enchilada/vm.nix ];
         };
       };
