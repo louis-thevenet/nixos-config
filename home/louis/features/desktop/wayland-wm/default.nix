@@ -37,9 +37,7 @@ in
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
     CLUTTER_BACKEND = "wayland";
     WLR_RENDERER = "vulkan";
-    XDG_SESSION_DESKTOP = "Niri";
     MOZ_ENABLE_WAYLAND = 1;
-    XDG_CURRENT_DESKTOP = "niri";
     _JAVA_AWT_WM_NONREPARENTING = "1";
     NIXOS_OZONE_WL = "1";
     SDL_VIDEODRIVER = "wayland";

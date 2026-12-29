@@ -18,16 +18,5 @@
     kde.enable = false;
   };
 
-  home.packages = with pkgs; [
-    codex
-    nautilus
-    loupe
-    gnome-contacts
-    gnome-calendar
-    gnome-clocks
-    gnome-calculator
-    gnome-maps
-    gnome-weather
-    gnome-text-editor
-  ];
+  home.packages = [ pkgs.codex ];
 }

@@ -371,6 +371,8 @@ in
             }
           ];
           environment = {
+            XDG_CURRENT_DESKTOP = "niri";
+            XDG_SESSION_DESKTOP = "Niri";
             DISPLAY = ":0";
             NIXOS_OZONE_WL = "1";
           };
