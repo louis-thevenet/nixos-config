@@ -7,6 +7,7 @@
     ./hardware-configuration.nix
     ./desktop.nix
     ./phone.nix
+    ../../modules/nixos/waydroid
     ./sops.nix
   ];
 
@@ -22,6 +23,7 @@
     "networkmanager"
     "feedbackd"
   ];
+  mobile.waydroid.enable = true;
   services.desktopManager.phosh.user = "louis";
   system.stateVersion = lib.mkForce "26.11";
 }
