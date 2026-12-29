@@ -31,3 +31,22 @@ jobs:
             home-manager) target="homeConfigurations.louis@$HOST.activationPackage" ;;
           esac
           nix build --no-update-lock-file ".#$target" --out-link "$roots/$HOST"
+
+  dev-shell:
+    if: github.ref == 'refs/heads/main'
+    runs-on: nix
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [x86_64-linux, aarch64-linux]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build dev shell
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          set -eu
+          roots="/var/lib/gitea-runner/hermaeus-nix/cache-roots/$GITHUB_REPOSITORY/dev-shell"
+          mkdir -p "$roots"
+          nix build --no-update-lock-file ".#devShells.$SYSTEM.default" --out-link "$roots/$SYSTEM"
