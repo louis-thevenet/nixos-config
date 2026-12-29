@@ -1,4 +1,4 @@
-{ inputs, lib, ... }:
+{ inputs, lib, pkgs, ... }:
 
 {
   imports = [
@@ -23,7 +23,16 @@
     "networkmanager"
     "feedbackd"
   ];
-  mobile.waydroid.enable = true;
+  mobile.waydroid = {
+    enable = true;
+    apps."org.fdroid.fdroid" = {
+      versionCode = 2000053;
+      apk = pkgs.fetchurl {
+        url = "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk";
+        hash = "sha256-2sVaDRex7ffnKGtIz71wx8UvuzKgCvBixogwpDfEeVk=";
+      };
+    };
+  };
   services.desktopManager.phosh.user = "louis";
   system.stateVersion = lib.mkForce "26.11";
 }

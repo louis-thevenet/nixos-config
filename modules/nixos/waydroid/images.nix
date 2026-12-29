@@ -19,9 +19,14 @@ let
 in
 {
   # https://ota.waydro.id/system/lineage/waydroid_arm64/VANILLA.json
-  system = image "system" "system/lineage/waydroid_arm64"
+  VANILLA = image "system" "system/lineage/waydroid_arm64"
     "lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip"
     "5fb8179ed4455f45919c5a2bfbfdd1591619295994ad321217f03bb1dcfc53a7";
+
+  # https://ota.waydro.id/system/lineage/waydroid_arm64/GAPPS.json
+  GAPPS = image "system" "system/lineage/waydroid_arm64"
+    "lineage-20.0-20260927-GAPPS-waydroid_arm64-system.zip"
+    "a892171f65209078d44f4b85151143665d89ffecf0e6e1c189908937fca155e8";
 
   # https://ota.waydro.id/vendor/waydroid_arm64/MAINLINE.json
   vendor = image "vendor" "vendor/waydroid_arm64"
