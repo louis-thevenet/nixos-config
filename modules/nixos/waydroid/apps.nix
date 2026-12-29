@@ -32,7 +32,20 @@ in
     description = "Android autofill service component to select for user 0 after app installation.";
   };
 
-  config = lib.mkIf (cfg.enable && (cfg.apps != { } || cfg.playStoreApps != [ ])) {
+  options.mobile.waydroid.inputMethod = lib.mkOption {
+    type = lib.types.nullOr (lib.types.submodule {
+      options = {
+        id = lib.mkOption { type = lib.types.str; };
+        subtypeId = lib.mkOption { type = lib.types.int; };
+      };
+    });
+    default = null;
+    description = "Android input method and keyboard subtype selected for user 0.";
+  };
+
+  config = lib.mkIf (cfg.enable && (
+    cfg.apps != { } || cfg.playStoreApps != [ ] || cfg.autofillService != null || cfg.inputMethod != null
+  )) {
     users.groups.waydroid-download = lib.mkIf (cfg.playStoreApps != [ ]) { };
     users.users.waydroid-download = lib.mkIf (cfg.playStoreApps != [ ]) {
       isSystemUser = true;
@@ -171,6 +184,28 @@ in
           else
             echo "Autofill provider is not installed" >&2
             failed=1
+          fi
+        ''}
+        ${lib.optionalString (cfg.inputMethod != null) ''
+          ime=${lib.escapeShellArg cfg.inputMethod.id}
+          subtype=${toString cfg.inputMethod.subtypeId}
+          enabled=$(android /system/bin/settings --user 0 get secure enabled_input_methods)
+          IFS=: read -r -a methods <<< "$enabled"
+          selected="$ime;$subtype"
+          # Preserve any other enabled input methods, including voice typing.
+          for method in "''${methods[@]}"; do
+            if [ -n "$method" ] && [ "$method" != null ] && [ "''${method%%;*}" != "$ime" ]; then
+              selected="$selected:$method"
+            fi
+          done
+          if [ "$enabled" != "$selected" ]; then
+            android /system/bin/settings --user 0 put secure enabled_input_methods "$selected"
+          fi
+          if [ "$(android /system/bin/settings --user 0 get secure default_input_method)" != "$ime" ]; then
+            android /system/bin/ime set --user 0 "$ime"
+          fi
+          if [ "$(android /system/bin/settings --user 0 get secure selected_input_method_subtype)" != "$subtype" ]; then
+            android /system/bin/settings --user 0 put secure selected_input_method_subtype "$subtype"
           fi
         ''}
         exit "$failed"

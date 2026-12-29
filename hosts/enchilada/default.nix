@@ -28,6 +28,10 @@
   mobile.waydroid = {
     enable = true;
     systemType = "GAPPS";
+    inputMethod = {
+      id = "com.android.inputmethod.latin/.LatinIME";
+      subtypeId = 843948332; # French AZERTY (0x324da12c in LineageOS 20).
+    };
     playStoreApps = [
       "com.discord"
       "com.fortuneo.android"
