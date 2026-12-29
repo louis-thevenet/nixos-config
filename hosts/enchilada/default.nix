@@ -34,7 +34,6 @@
     };
     playStoreApps = [
       "com.discord"
-      "com.fortuneo.android"
       "io.element.android.x"
       "ch.protonmail.android"
     ];
