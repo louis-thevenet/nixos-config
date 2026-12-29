@@ -27,6 +27,14 @@
     enable = true;
     systemType = "GAPPS";
     playStoreApps = [ "com.discord" ];
+    autofillService = "com.hegocre.nextcloudpasswords/.services.autofill.NCPAutofillService";
+    apps."com.hegocre.nextcloudpasswords" = {
+      versionCode = 57;
+      apk = pkgs.fetchurl {
+        url = "https://f-droid.org/repo/com.hegocre.nextcloudpasswords_57.apk";
+        hash = "sha256-MaU+gt0sa9JFGWrGuqacTaL8tz3hszfLVu4jXE6rcsY=";
+      };
+    };
     apps."org.fdroid.fdroid" = {
       versionCode = 2000053;
       apk = pkgs.fetchurl {

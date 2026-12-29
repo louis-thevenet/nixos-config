@@ -26,6 +26,12 @@ in
     description = "Google Play package IDs to download and install if missing.";
   };
 
+  options.mobile.waydroid.autofillService = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    description = "Android autofill service component to select for user 0 after app installation.";
+  };
+
   config = lib.mkIf (cfg.enable && (cfg.apps != { } || cfg.playStoreApps != [ ])) {
     users.groups.waydroid-download = lib.mkIf (cfg.playStoreApps != [ ]) { };
     users.users.waydroid-download = lib.mkIf (cfg.playStoreApps != [ ]) {
@@ -157,6 +163,16 @@ in
         }
         ${lib.concatStrings (lib.mapAttrsToList install cfg.apps)}
         ${lib.concatMapStringsSep "\n" (name: "run_install install_play_app ${lib.escapeShellArg name}") cfg.playStoreApps}
+        ${lib.optionalString (cfg.autofillService != null) ''
+          autofill=${lib.escapeShellArg cfg.autofillService}
+          if [ -n "$(version "''${autofill%%/*}")" ]; then
+            android /system/bin/settings --user 0 put secure autofill_service "$autofill"
+            echo "Selected Android autofill service $autofill"
+          else
+            echo "Autofill provider is not installed" >&2
+            failed=1
+          fi
+        ''}
         exit "$failed"
       '';
     };
