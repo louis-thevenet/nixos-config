@@ -2,3 +2,7 @@
 .direnv/
 .pre-commit-config.yaml
 result
+result-phone
+result-phone-boot
+result-phone-kernel
+debug-boot.img

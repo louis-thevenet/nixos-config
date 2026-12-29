@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [akatosh, magnus, hermaeus]
+        host: [akatosh, magnus, hermaeus, enchilada]
         configuration: [nixos, home-manager]
     steps:
       - uses: actions/checkout@v4

@@ -599,6 +599,23 @@
         "type": "github"
       }
     },
+    "mobile-nixos": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795359293,
+        "narHash": "sha256-IcvoGtR0FmPjXzTSMHAvxKCmnmQsnzKEugmJm9yjCqg=",
+        "owner": "mwlaboratories",
+        "repo": "mobile-nixos",
+        "rev": "748ba370e05a30b1a1ce93bfd53e6a1910b58c42",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mwlaboratories",
+        "repo": "mobile-nixos",
+        "rev": "748ba370e05a30b1a1ce93bfd53e6a1910b58c42",
+        "type": "github"
+      }
+    },
     "niri": {
       "inputs": {
         "niri-stable": "niri-stable",
@@ -768,6 +785,22 @@
       "original": {
         "owner": "nix-community",
         "repo": "nixpkgs.lib",
+        "type": "github"
+      }
+    },
+    "nixpkgs-phone": {
+      "locked": {
+        "lastModified": 1794890597,
+        "narHash": "sha256-lME2lHoDHAaSHP3/okgiVoJ0icVEvsQH8LeU3We7tcc=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "04906337b6d53e8bb0eaf0470ae9f070a4d4eb55",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "04906337b6d53e8bb0eaf0470ae9f070a4d4eb55",
         "type": "github"
       }
     },
@@ -1035,10 +1068,12 @@
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager",
         "impermanence": "impermanence",
+        "mobile-nixos": "mobile-nixos",
         "niri": "niri",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_3",
+        "nixpkgs-phone": "nixpkgs-phone",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "portfolio": "portfolio",
         "sops-nix": "sops-nix",

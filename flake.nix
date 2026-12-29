@@ -4,6 +4,12 @@
 
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Keep the phone's libcamera and kernel patches on the tested revision.
+    nixpkgs-phone.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
+    mobile-nixos = {
+      url = "github:mwlaboratories/mobile-nixos/748ba370e05a30b1a1ce93bfd53e6a1910b58c42";
+      flake = false;
+    };
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -95,6 +101,9 @@
               sops
               age
               just
+              android-tools
+              nix-output-monitor
+              e2fsprogs
             ]
             ++ [ pkgs.home-manager ];
         };
@@ -120,6 +129,25 @@
             ./home/louis/${host}.nix
           ];
         };
+
+      mkPhone =
+        { install ? false, debug ? false, buildKernelOn ? "x86_64-linux" }:
+        inputs.nixpkgs-phone.lib.nixosSystem {
+          system = "aarch64-linux";
+          specialArgs = { inherit (self) inputs outputs; };
+          modules = [
+            (if install then ./hosts/enchilada/install.nix else ./hosts/enchilada)
+            {
+              mobile = {
+                adbd.enable = debug;
+                boot.stage-1 = {
+                  kernel.buildOn = buildKernelOn;
+                  shell.shellOnFail = debug;
+                };
+              };
+            }
+          ];
+        };
     in
     {
       nix.nixPath = [ "nixpkgs=${nixpkgs}" ];
@@ -128,7 +156,16 @@
       devShells."x86_64-linux".default = mkShell "x86_64-linux";
       devShells."aarch64-linux".default = mkShell "aarch64-linux";
 
-      packages = forEachPkgs (pkgs: import ./pkgs { inherit pkgs; });
+      packages = forEachPkgs (pkgs:
+        (import ./pkgs { inherit pkgs; })
+        // nixpkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
+          phone-images = self.nixosConfigurations.enchilada-install.config.mobile.outputs.android.android-fastboot-images;
+          phone-boot-image = self.nixosConfigurations.enchilada.config.mobile.outputs.android.android-bootimg;
+          phone-debug-boot-image = self.nixosConfigurations.enchilada-debug.config.mobile.outputs.android.android-bootimg;
+          phone-kernel = self.nixosConfigurations.enchilada.config.mobile.boot.stage-1.kernel.package;
+          phone-vm = self.nixosConfigurations.enchilada-vm.config.system.build.vm;
+        }
+      );
       nixosModules = import ./modules/nixos;
       overlays = import ./overlays { inherit inputs; };
       nixosConfigurations = {
@@ -136,6 +173,14 @@
         magnus = mkNixosNew "magnus" "x86_64-linux";
         dagon = mkNixosNew "dagon" "aarch64-linux";
         hermaeus = mkNixosNew "hermaeus" "x86_64-linux";
+        enchilada = mkPhone { };
+        enchilada-native = mkPhone { buildKernelOn = null; };
+        enchilada-install = mkPhone { install = true; };
+        enchilada-debug = mkPhone { install = true; debug = true; };
+        enchilada-vm = inputs.nixpkgs-phone.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [ ./hosts/enchilada/vm.nix ];
+        };
       };
 
       homeConfigurations = {
@@ -143,6 +188,7 @@
         "louis@magnus" = mkHomeNew "magnus" "x86_64-linux";
         "louis@dagon" = mkHomeNew "dagon" "aarch64-linux";
         "louis@hermaeus" = mkHomeNew "hermaeus" "x86_64-linux";
+        "louis@enchilada" = mkHomeNew "enchilada" "aarch64-linux";
       };
     };
 }
