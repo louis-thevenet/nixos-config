@@ -25,6 +25,7 @@
   ];
   mobile.waydroid = {
     enable = true;
+    systemType = "GAPPS";
     apps."org.fdroid.fdroid" = {
       versionCode = 2000053;
       apk = pkgs.fetchurl {
