@@ -37,6 +37,7 @@
   services.usbmuxd.enable = true;
 
   environment.systemPackages = with pkgs; [
+    moonlight-qt
     # mount iphone storage with `ifuse ./mnt/iphone`
     libimobiledevice
     ifuse # optional, to mount using 'ifuse'
