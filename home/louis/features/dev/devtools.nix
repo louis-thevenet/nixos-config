@@ -74,7 +74,7 @@ in
     #   # [
     #   #   {
     #   #     plugin = resurrect;
-    #   #     extraConfig = "set -g @resurrect-processes '\"~hx->hx *\" lazygit vault-tasks spotify-player'";
+    #   #     extraConfig = "set -g @resurrect-processes '\"~hx->hx *\" lazygit spotify-player'";
     #   #   }
     #   #   {
     #   #     plugin = continuum;

@@ -97,7 +97,6 @@ in
             };
 
             v = {
-              # Vault-tasks stuff t = "@i- [ ] today ";
               n = "@i- [ ] ";
               # Write current time
               d = ":insert-output ${lib.getExe' pkgs.coreutils "date"} +'## %%H:%%M:%%S'";
@@ -106,10 +105,6 @@ in
                 '':insert-output echo "# $(${lib.getExe' pkgs.coreutils "date"} +'%%A, %%d %%B %%Y' | ${lib.getExe pkgs.gnused} -e 's/./\u&/')"''
                 "open_below"
                 ":insert-output ${lib.getExe' pkgs.coreutils "date"} +'## %%H:%%M:%%S'"
-              ];
-              r = [
-                ":insert-output vault-tasks --vault-path ./ fix"
-                ":reload"
               ];
             };
             y = ":yank-diagnostic";

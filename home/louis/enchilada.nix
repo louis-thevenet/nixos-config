@@ -1,9 +1,13 @@
-{ ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./global
     ./features
   ];
+
+  disabledModules = [ ./features/dev/yazelix.nix ];
+  # Keep the fonts otherwise provided by the Yazelix module.
+  home.packages = [ pkgs.noto-fonts ];
 
   home-config = {
     cli.commonTools.enable = true;

@@ -677,7 +677,6 @@ in
                       "bodo-run/yek"
                       "alexpasmantier/television"
                       "Thumuss/utpm"
-                      "louis-thevenet/vault-tasks"
                       "nik-rev/patchy"
                       "guilhermeprokisch/see"
                     ];
@@ -687,13 +686,6 @@ in
               {
                 size = "full";
                 widgets = [
-                  {
-                    type = "repository";
-                    repository = "louis-thevenet/vault-tasks";
-                    pull-requests-limit = 5;
-                    issues-limit = 5;
-                    commits-limit = 5;
-                  }
                   {
                     type = "repository";
                     repository = "louis-thevenet/N7";

@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  inputs,
   ...
 }:
 let
@@ -31,12 +30,6 @@ in
       gocryptfs
       ripgrep
     ]
-    ++ (
-      let
-        pkgs-vault-tasks = inputs.vault-tasks.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      in
-      [ pkgs-vault-tasks ]
-    )
   );
   programs = mkIf cfg.commonTools.enable {
     nix-search-tv = {
