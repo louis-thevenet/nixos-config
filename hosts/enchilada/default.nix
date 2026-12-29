@@ -36,6 +36,8 @@
       "com.discord"
       "io.element.android.x"
       "ch.protonmail.android"
+      "com.instagram.android"
+      "com.spotify.music"
     ];
     autofillService = "com.hegocre.nextcloudpasswords/.services.autofill.NCPAutofillService";
     apps."com.hegocre.nextcloudpasswords" = {
