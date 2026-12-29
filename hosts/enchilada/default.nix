@@ -28,7 +28,12 @@
   mobile.waydroid = {
     enable = true;
     systemType = "GAPPS";
-    playStoreApps = [ "com.discord" ];
+    playStoreApps = [
+      "com.discord"
+      "com.fortuneo.android"
+      "io.element.android.x"
+      "ch.protonmail.android"
+    ];
     autofillService = "com.hegocre.nextcloudpasswords/.services.autofill.NCPAutofillService";
     apps."com.hegocre.nextcloudpasswords" = {
       versionCode = 57;
