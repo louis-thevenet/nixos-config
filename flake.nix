@@ -117,9 +117,9 @@
         };
 
       mkHomeNew =
-        host: system:
+        host: system: hostNixpkgs:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs {
+          pkgs = import hostNixpkgs {
             inherit system;
             overlays = builtins.attrValues self.overlays;
             config.allowUnfree = true;
@@ -184,11 +184,11 @@
       };
 
       homeConfigurations = {
-        "louis@akatosh" = mkHomeNew "akatosh" "x86_64-linux";
-        "louis@magnus" = mkHomeNew "magnus" "x86_64-linux";
-        "louis@dagon" = mkHomeNew "dagon" "aarch64-linux";
-        "louis@hermaeus" = mkHomeNew "hermaeus" "x86_64-linux";
-        "louis@enchilada" = mkHomeNew "enchilada" "aarch64-linux";
+        "louis@akatosh" = mkHomeNew "akatosh" "x86_64-linux" nixpkgs;
+        "louis@magnus" = mkHomeNew "magnus" "x86_64-linux" nixpkgs;
+        "louis@dagon" = mkHomeNew "dagon" "aarch64-linux" nixpkgs;
+        "louis@hermaeus" = mkHomeNew "hermaeus" "x86_64-linux" nixpkgs;
+        "louis@enchilada" = mkHomeNew "enchilada" "aarch64-linux" inputs.nixpkgs-phone;
       };
     };
 }

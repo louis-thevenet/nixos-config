@@ -3,8 +3,10 @@
 {
   imports = [
     ../common/global
+    ../common/optional/stylix.nix
     ./hardware-configuration.nix
     ./desktop.nix
+    ./phone.nix
     ./sops.nix
   ];
 
@@ -15,7 +17,11 @@
   };
 
   nix.registry.nixpkgs.flake = lib.mkForce inputs.nixpkgs-phone;
-  users.users.louis.extraGroups = lib.mkForce [ "wheel" "networkmanager" ];
+  users.users.louis.extraGroups = lib.mkForce [
+    "wheel"
+    "networkmanager"
+    "feedbackd"
+  ];
   services.desktopManager.phosh.user = "louis";
   system.stateVersion = lib.mkForce "26.11";
 }
