@@ -6,6 +6,8 @@
   ];
 
   home-config = {
+    cli.commonTools.enable = true;
+    dev.devTools.enable = true;
     gui.kitty.enable = true;
     desktop.stylix.enable = true;
   };
@@ -17,6 +19,4 @@
     gnome.colors.enable = false;
     kde.enable = false;
   };
-
-  home.packages = [ pkgs.codex ];
 }
