@@ -7,6 +7,7 @@
     ./hardware-configuration.nix
     ./desktop.nix
     ./phone.nix
+    ./sunshine.nix
     ../../modules/nixos/waydroid
     ./sops.nix
   ];
@@ -22,6 +23,7 @@
     "wheel"
     "networkmanager"
     "feedbackd"
+    "uinput"
   ];
   mobile.waydroid = {
     enable = true;
