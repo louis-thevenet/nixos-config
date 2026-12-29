@@ -26,6 +26,7 @@
   mobile.waydroid = {
     enable = true;
     systemType = "GAPPS";
+    playStoreApps = [ "com.discord" ];
     apps."org.fdroid.fdroid" = {
       versionCode = 2000053;
       apk = pkgs.fetchurl {
