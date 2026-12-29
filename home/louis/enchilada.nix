@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   imports = [
     ./global
@@ -15,6 +15,10 @@
     gui.kitty.enable = true;
     desktop.stylix.enable = true;
   };
+
+  dconf.settings."org/gnome/desktop/input-sources".sources = [
+    (lib.hm.gvariant.mkTuple [ "xkb" "fr" ])
+  ];
 
   # Apply GTK, wallpaper and terminal theming without GNOME Shell or KDE themes.
   stylix.targets = {
