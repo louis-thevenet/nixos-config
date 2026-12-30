@@ -8,6 +8,11 @@
 
   services.xserver.xkb.layout = "fr";
 
+  xdg.terminal-exec = {
+    enable = true;
+    settings.default = [ "kitty.desktop" ];
+  };
+
   programs.dconf.profiles.user.databases = [
     {
       settings = {
