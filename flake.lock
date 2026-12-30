@@ -584,17 +584,17 @@
     "mobile-nixos": {
       "flake": false,
       "locked": {
-        "lastModified": 1798625439,
-        "narHash": "sha256-6X3ToNJsriPmjg2qg5Y+iQY06+qDiZnYjjZVowedtW4=",
+        "lastModified": 1798655499,
+        "narHash": "sha256-ylTqvC6guPaDO3iPpWGbK/6DjzmhOLdZ1FulYcFB9mk=",
         "owner": "louis-thevenet",
         "repo": "mobile-nixos",
-        "rev": "21ea6077b389431f61e09a8f1e73f3e8952a4505",
+        "rev": "a626324b059a0b174b9938b864dd1c5b1a1966ec",
         "type": "github"
       },
       "original": {
         "owner": "louis-thevenet",
+        "ref": "a626324b059a",
         "repo": "mobile-nixos",
-        "rev": "21ea6077b389431f61e09a8f1e73f3e8952a4505",
         "type": "github"
       }
     },

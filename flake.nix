@@ -7,7 +7,7 @@
     # Keep the phone's libcamera and kernel patches on the tested revision.
     nixpkgs-phone.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
     mobile-nixos = {
-      url = "github:louis-thevenet/mobile-nixos/21ea6077b389431f61e09a8f1e73f3e8952a4505";
+      url = "github:louis-thevenet/mobile-nixos/a626324b059a";
       flake = false;
     };
     home-manager = {
@@ -130,7 +130,11 @@
         };
 
       mkPhone =
-        { install ? false, debug ? false, buildKernelOn ? "x86_64-linux" }:
+        {
+          install ? false,
+          debug ? false,
+          buildKernelOn ? "x86_64-linux",
+        }:
         inputs.nixpkgs-phone.lib.nixosSystem {
           system = "aarch64-linux";
           specialArgs = { inherit (self) inputs outputs; };
@@ -155,16 +159,22 @@
       devShells."x86_64-linux".default = mkShell "x86_64-linux";
       devShells."aarch64-linux".default = mkShell "aarch64-linux";
 
-      packages = forEachPkgs (pkgs:
+      packages = forEachPkgs (
+        pkgs:
         (import ./pkgs { inherit pkgs; })
         // nixpkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
-          phone-images = self.nixosConfigurations.enchilada-install.config.mobile.outputs.android.android-fastboot-images;
+          phone-images =
+            self.nixosConfigurations.enchilada-install.config.mobile.outputs.android.android-fastboot-images;
           phone-boot-image = self.nixosConfigurations.enchilada.config.mobile.outputs.android.android-bootimg;
-          phone-debug-boot-image = self.nixosConfigurations.enchilada-debug.config.mobile.outputs.android.android-bootimg;
+          phone-debug-boot-image =
+            self.nixosConfigurations.enchilada-debug.config.mobile.outputs.android.android-bootimg;
           phone-kernel = self.nixosConfigurations.enchilada.config.mobile.boot.stage-1.kernel.package;
           phone-vm = pkgs.writeShellApplication {
             name = "phone-vm";
-            runtimeInputs = [ pkgs.sops pkgs.coreutils ];
+            runtimeInputs = [
+              pkgs.sops
+              pkgs.coreutils
+            ];
             text = ''
               umask 077
               PHONE_VM_CREDENTIALS=$(mktemp -d)
@@ -186,7 +196,10 @@
         enchilada = mkPhone { };
         enchilada-native = mkPhone { buildKernelOn = null; };
         enchilada-install = mkPhone { install = true; };
-        enchilada-debug = mkPhone { install = true; debug = true; };
+        enchilada-debug = mkPhone {
+          install = true;
+          debug = true;
+        };
         enchilada-vm = inputs.nixpkgs-phone.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit (self) inputs outputs; };
