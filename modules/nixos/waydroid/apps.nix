@@ -32,6 +32,12 @@ in
     description = "Android autofill service component to select for user 0 after app installation.";
   };
 
+  options.mobile.waydroid.defaultBrowser = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    description = "Android browser package to select for user 0 after app installation.";
+  };
+
   options.mobile.waydroid.inputMethod = lib.mkOption {
     type = lib.types.nullOr (lib.types.submodule {
       options = {
@@ -44,7 +50,7 @@ in
   };
 
   config = lib.mkIf (cfg.enable && (
-    cfg.apps != { } || cfg.playStoreApps != [ ] || cfg.autofillService != null || cfg.inputMethod != null
+    cfg.apps != { } || cfg.playStoreApps != [ ] || cfg.autofillService != null || cfg.inputMethod != null || cfg.defaultBrowser != null
   )) {
     users.groups.waydroid-download = lib.mkIf (cfg.playStoreApps != [ ]) { };
     users.users.waydroid-download = lib.mkIf (cfg.playStoreApps != [ ]) {
@@ -176,6 +182,15 @@ in
         }
         ${lib.concatStrings (lib.mapAttrsToList install cfg.apps)}
         ${lib.concatMapStringsSep "\n" (name: "run_install install_play_app ${lib.escapeShellArg name}") cfg.playStoreApps}
+        ${lib.optionalString (cfg.defaultBrowser != null) ''
+          browser=${lib.escapeShellArg cfg.defaultBrowser}
+          if [ -n "$(version "$browser")" ]; then
+            android /system/bin/cmd role add-role-holder --user 0 android.app.role.BROWSER "$browser"
+          else
+            echo "Android browser is not installed" >&2
+            failed=1
+          fi
+        ''}
         ${lib.optionalString (cfg.autofillService != null) ''
           autofill=${lib.escapeShellArg cfg.autofillService}
           if [ -n "$(version "''${autofill%%/*}")" ]; then

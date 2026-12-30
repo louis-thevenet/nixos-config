@@ -85,6 +85,14 @@ in
     };
   };
 
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "x-scheme-handler/http" = "waydroid-firefox-browser.desktop";
+      "x-scheme-handler/https" = "waydroid-firefox-browser.desktop";
+    };
+  };
+
   xdg.terminal-exec = {
     enable = true;
     settings.default = [ "kitty.desktop" ];

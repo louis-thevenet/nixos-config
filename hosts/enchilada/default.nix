@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -33,6 +34,7 @@
   mobile.waydroid = {
     enable = true;
     systemType = "GAPPS";
+    defaultBrowser = "org.mozilla.firefox";
     inputMethod = {
       id = "com.android.inputmethod.latin/.LatinIME";
       subtypeId = 843948332; # French AZERTY (0x324da12c in LineageOS 20).
@@ -60,6 +62,21 @@
         hash = "sha256-2sVaDRex7ffnKGtIz71wx8UvuzKgCvBixogwpDfEeVk=";
       };
     };
+  };
+  environment.systemPackages = [
+    (pkgs.makeDesktopItem {
+      name = "waydroid-firefox-browser";
+      desktopName = "Firefox (Waydroid)";
+      exec = "${lib.getExe config.virtualisation.waydroid.package} app intent android.intent.action.VIEW %u";
+      icon = "web-browser";
+      categories = [ "Network" "WebBrowser" ];
+      mimeTypes = [ "x-scheme-handler/http" "x-scheme-handler/https" ];
+      noDisplay = true;
+    })
+  ];
+  xdg.mime.defaultApplications = {
+    "x-scheme-handler/http" = "waydroid-firefox-browser.desktop";
+    "x-scheme-handler/https" = "waydroid-firefox-browser.desktop";
   };
   services.desktopManager.phosh.user = "louis";
   system.stateVersion = lib.mkForce "26.11";
