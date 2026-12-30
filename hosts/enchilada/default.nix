@@ -1,4 +1,9 @@
-{ inputs, lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   imports = [
@@ -19,10 +24,6 @@
   };
 
   nix.registry.nixpkgs.flake = lib.mkForce inputs.nixpkgs-phone;
-  zramSwap = {
-    enable = true;
-    memoryPercent = 50;
-  };
   users.users.louis.extraGroups = lib.mkForce [
     "wheel"
     "networkmanager"

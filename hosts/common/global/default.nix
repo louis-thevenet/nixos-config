@@ -23,7 +23,12 @@
     networkmanager.enable = true;
     firewall.enable = true;
   };
-
+zramSwap = {
+  enable = true;
+  memoryPercent = 50;
+  algorithm = "lz4";
+  priority = 100;
+};
   environment.pathsToLink = [
     "/share/xdg-desktop-portal"
     "/share/applications"
