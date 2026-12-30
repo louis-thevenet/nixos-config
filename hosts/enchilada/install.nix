@@ -8,6 +8,7 @@
     ../common/global/nh.nix
     ./hardware-configuration.nix
     ./desktop.nix
+    ./standalone-desktop.nix
   ];
 
   # A fresh image must boot before the device has its SOPS identity.

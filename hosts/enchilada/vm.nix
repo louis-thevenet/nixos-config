@@ -1,10 +1,10 @@
-{ modulesPath, ... }:
+{ config, modulesPath, pkgs, ... }:
 
 {
   imports = [
     "${modulesPath}/virtualisation/qemu-vm.nix"
     ./desktop.nix
-    ./phone.nix
+    ./standalone-desktop.nix
     ../common/optional/stylix.nix
   ];
 
@@ -30,6 +30,27 @@
       source = "\"$PHONE_VM_CREDENTIALS\"";
       target = "/run/phone-credentials";
     };
+  };
+
+  programs.calls.enable = true;
+  programs.feedbackd.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    chatty
+    phosh-mobile-settings
+    snapshot
+  ];
+
+  nixpkgs.config.permittedInsecurePackages = [ "olm-3.2.16" ];
+  systemd.packages = [
+    pkgs.calls
+    pkgs.chatty
+    config.programs.feedbackd.package
+  ];
+  systemd.user.services = {
+    calls-daemon.wantedBy = [ "gnome-session.target" ];
+    "sm.puri.Chatty-daemon".wantedBy = [ "gnome-session.target" ];
+    fbd-alert-slider.wantedBy = [ "graphical-session.target" ];
   };
 
   hardware.sensor.iio.enable = true;

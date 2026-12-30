@@ -43,6 +43,7 @@
       "ch.protonmail.android"
       "com.instagram.android"
       "com.spotify.music"
+      "org.mozilla.firefox"
     ];
     autofillService = "com.hegocre.nextcloudpasswords/.services.autofill.NCPAutofillService";
     apps."com.hegocre.nextcloudpasswords" = {
