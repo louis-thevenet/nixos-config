@@ -5,7 +5,31 @@
   programs.feedbackd.enable = true;
 
   # Uses the system Phosh build and its device-specific dependencies.
-  environment.systemPackages = [ pkgs.phosh-mobile-settings ];
+  environment.systemPackages = [
+    pkgs.phosh-mobile-settings
+    (pkgs.writeShellApplication {
+      name = "reset-battery-gauge";
+      runtimeInputs = [ pkgs.i2c-tools pkgs.kmod ];
+      text = ''
+        if [[ $EUID -ne 0 ]]; then
+          echo "Run with sudo: sudo reset-battery-gauge" >&2
+          exit 1
+        fi
+
+        modprobe i2c-dev
+        driver=/sys/bus/i2c/drivers/bq27xxx-battery
+        device=10-0055
+        echo "$device" > "$driver/unbind"
+        trap 'echo "$device" > "$driver/bind"' EXIT
+
+        # Unseal the BQ27411 and restore its volatile configuration from ROM.
+        i2cset -y 10 0x55 0x00 0x8000 w
+        i2cset -y 10 0x55 0x00 0x8000 w
+        i2cset -y 10 0x55 0x00 0x0041 w
+        sleep 3
+      '';
+    })
+  ];
 
   # Restore the tested RED by SFR IMS setup after the SIM is unlocked.
   mobile.quirks.qualcomm.sdm845-modem.volte = {
