@@ -7,7 +7,7 @@
     # Keep the phone's libcamera and kernel patches on the tested revision.
     nixpkgs-phone.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
     mobile-nixos = {
-      url = "github:mwlaboratories/mobile-nixos/748ba370e05a30b1a1ce93bfd53e6a1910b58c42";
+      url = "github:louis-thevenet/mobile-nixos/21ea6077b389431f61e09a8f1e73f3e8952a4505";
       flake = false;
     };
     home-manager = {
