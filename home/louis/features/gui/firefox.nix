@@ -19,6 +19,10 @@ in
         pkgs.tridactyl-native
       ];
     };
+    policies.Homepage = {
+      URL = cfg.firefox.homepageUrl;
+      StartPage = "homepage";
+    };
     profiles.louis = {
       isDefault = true;
       search = {
@@ -95,6 +99,7 @@ in
         # Remove the newtab page
         "browser.newtabpage.enabled" = false;
         "browser.startup.homepage" = cfg.firefox.homepageUrl;
+        "browser.startup.page" = 1;
         "browser.startup.homepage_override.mstone" = "ignore";
         # "browser.newtab.url" = cfg.firefox.searxngInstance;
         # Disable Activity Stream

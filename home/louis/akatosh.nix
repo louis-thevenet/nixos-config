@@ -18,7 +18,6 @@
           url = "http://127.0.0.1";
           port = 30070;
         };
-        homepageUrl = "db.ltvnt.com";
       };
       social.enable = true;
       utils.enable = true;

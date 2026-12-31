@@ -38,7 +38,7 @@ in
 
         homepageUrl = mkOption {
           type = lib.types.str;
-          default = "about:blank";
+          default = "https://db.ltvnt.com";
           description = ''
             URL for firefox homepage
           '';

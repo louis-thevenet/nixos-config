@@ -88,7 +88,9 @@ let
 
   playerctl = lib.getExe pkgs.playerctl;
   terminal = config.home.sessionVariables.TERMINAL;
-  browser = lib.getExe pkgs.firefox;
+  browser = lib.getExe (
+    if config.programs.firefox.enable then config.programs.firefox.finalPackage else pkgs.firefox
+  );
   hyprlock = lib.getExe pkgs.hyprlock;
   darkman = "${pkgs.darkman}/bin/darkman";
   copyq = "${pkgs.copyq}/bin/copyq";
