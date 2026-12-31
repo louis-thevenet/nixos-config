@@ -21,7 +21,7 @@ let
   });
   cameras = {
     rear = { number = 20; sensor = "0/camera@1a"; };
-    front = { number = 21; sensor = "0/camera@10"; };
+    front = { number = 21; sensor = "0/camera@10"; rotate180 = true; };
     rear-secondary = { number = 22; sensor = "1/camera@10"; };
   };
   # Match the colorimetry advertised by the fixed MJPG loopback format.
@@ -61,7 +61,10 @@ in
       device = "/dev/video${toString camera.number}";
       unit = "dev-video${toString camera.number}.device";
       sensor = "/base/soc@0/cci@ac4a000/i2c-bus@${camera.sensor}";
-      input = "libcamerasrc camera-name=${sensor} ! video/x-raw,width=1280,height=720,framerate=30/1 ! videoconvert";
+      # Android's external HAL uses a single orientation for all cameras.
+      # Enchilada's front sensor is mounted 180 degrees from the rear sensors.
+      input = "libcamerasrc camera-name=${sensor} ! video/x-raw,width=1280,height=720,framerate=30/1 ! videoconvert"
+        + lib.optionalString (camera.rotate180 or false) " ! videoflip method=rotate-180";
       output = "appsrc name=appsrc caps=${caps} ! jpegenc ! image/jpeg,parsed=true ! v4l2sink name=v4l2sink device=${device} sync=false";
     in
     lib.nameValuePair "waydroid-camera-${name}" {
