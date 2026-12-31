@@ -1,0 +1,72 @@
+{ config, lib, pkgs, ... }:
+
+{
+  imports = [ ../../modules/nixos/waydroid ];
+
+  mobile.waydroid = {
+    enable = true;
+    systemType = "GAPPS";
+    defaultBrowser = "org.mozilla.firefox";
+    inputMethod = {
+      id = "com.android.inputmethod.latin/.LatinIME";
+      subtypeId = 843948332; # French AZERTY (0x324da12c in LineageOS 20).
+    };
+    playStoreApps = [
+      "com.discord"
+      "io.element.android.x"
+      "ch.protonmail.android"
+      "com.instagram.android"
+      "com.spotify.music"
+      "org.mozilla.firefox"
+    ];
+    autofillService = "com.hegocre.nextcloudpasswords/.services.autofill.NCPAutofillService";
+    apps."com.hegocre.nextcloudpasswords" = {
+      versionCode = 57;
+      apk = pkgs.fetchurl {
+        url = "https://f-droid.org/repo/com.hegocre.nextcloudpasswords_57.apk";
+        hash = "sha256-MaU+gt0sa9JFGWrGuqacTaL8tz3hszfLVu4jXE6rcsY=";
+      };
+    };
+    apps."org.fdroid.fdroid" = {
+      versionCode = 2000053;
+      apk = pkgs.fetchurl {
+        url = "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk";
+        hash = "sha256-2sVaDRex7ffnKGtIz71wx8UvuzKgCvBixogwpDfEeVk=";
+      };
+    };
+  };
+  environment.systemPackages = [
+    (pkgs.makeDesktopItem {
+      name = "waydroid-firefox-browser";
+      desktopName = "Firefox (Waydroid)";
+      exec = "${lib.getExe config.virtualisation.waydroid.package} app intent android.intent.action.VIEW %u";
+      icon = "web-browser";
+      categories = [ "Network" "WebBrowser" ];
+      mimeTypes = [ "x-scheme-handler/http" "x-scheme-handler/https" ];
+      noDisplay = true;
+    })
+  ];
+  xdg.mime.defaultApplications = {
+    "x-scheme-handler/http" = "waydroid-firefox-browser.desktop";
+    "x-scheme-handler/https" = "waydroid-firefox-browser.desktop";
+  };
+
+  # Remove the overlay left by the former experimental loopback camera.
+  systemd.services.waydroid-container.preStart = lib.mkBefore ''
+    overlay=/var/lib/waydroid/overlay/vendor/etc/external_camera_config.xml
+    if cmp -s "$overlay" ${pkgs.writeText "external_camera_config.xml" ''
+      <ExternalCamera>
+        <Provider>
+          <ignore>
+            ${lib.concatMapStringsSep "\n" (id: "<id>${toString id}</id>") (lib.range 0 13)}
+          </ignore>
+        </Provider>
+        <Device>
+          <Orientation degree="90"/>
+        </Device>
+      </ExternalCamera>
+    ''}; then
+      rm "$overlay"
+    fi
+  '';
+}
