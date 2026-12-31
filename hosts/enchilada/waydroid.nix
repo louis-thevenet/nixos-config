@@ -47,11 +47,12 @@
     (pkgs.makeDesktopItem {
       name = "waydroid-firefox-browser";
       desktopName = "Firefox (Waydroid)";
-      exec = "${lib.getExe config.virtualisation.waydroid.package} app intent android.intent.action.VIEW %u";
+      exec = "${pkgs.writeShellScript "waydroid-firefox" ''
+        exec ${lib.getExe config.virtualisation.waydroid.package} app intent android.intent.action.VIEW "''${1:-https://db.ltvnt.com}"
+      ''} %u";
       icon = "web-browser";
       categories = [ "Network" "WebBrowser" ];
       mimeTypes = [ "x-scheme-handler/http" "x-scheme-handler/https" ];
-      noDisplay = true;
     })
   ];
   xdg.mime.defaultApplications = {
