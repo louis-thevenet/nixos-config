@@ -6,6 +6,14 @@ let
   images = pkgs.callPackage ./images.nix { };
   systemImage = images.${cfg.systemType};
   yv12Overlay = pkgs.callPackage ./yv12-gralloc.nix { inherit systemImage; vendorImage = images.vendor; };
+  vendorOverlay = pkgs.runCommand "waydroid-vendor-overlay" { } (''
+    mkdir -p "$out"
+  '' + lib.optionalString cfg.fixYv12Import ''
+    cp -a ${yv12Overlay}/. "$out/"
+    chmod -R u+w "$out"
+  '' + lib.optionalString (cfg.externalCameraConfig != null) ''
+    install -Dm644 ${cfg.externalCameraConfig} "$out/etc/external_camera_config.xml"
+  '');
   propertiesFile = pkgs.writeText "waydroid-nixos-properties.json" (builtins.toJSON cfg.properties);
   generation = pkgs.writeText "waydroid-generation" ''
     ${package}
@@ -32,6 +40,12 @@ in
 
   options.mobile.waydroid.fixYv12Import = lib.mkEnableOption "repair YV12 buffer metadata for the pinned ARM64 minigbm HAL";
 
+  options.mobile.waydroid.externalCameraConfig = lib.mkOption {
+    type = lib.types.nullOr lib.types.path;
+    default = null;
+    description = "Configuration XML for Android’s external camera provider.";
+  };
+
   config = lib.mkIf cfg.enable {
     assertions = [
       {
@@ -41,7 +55,7 @@ in
     ];
 
     virtualisation.waydroid.enable = true;
-    virtualisation.waydroid.package = lib.mkIf (cfg.properties != { } || cfg.fixYv12Import) (
+    virtualisation.waydroid.package = lib.mkIf (cfg.properties != { } || cfg.fixYv12Import || cfg.externalCameraConfig != null) (
       (if config.networking.nftables.enable then pkgs.waydroid-nftables else pkgs.waydroid).overrideAttrs (old: {
         # Merge declarative properties when generating the session's property file,
         # so changing or removing an override needs no edits to waydroid.cfg.
@@ -82,14 +96,14 @@ in
       "waydroid-extra/images/system.img".source = systemImage;
       "waydroid-extra/images/vendor.img".source = images.vendor;
       "waydroid-extra/nixos-properties.json".source = propertiesFile;
-      "waydroid-extra/nixos-vendor-overlay" = lib.mkIf cfg.fixYv12Import { source = yv12Overlay; };
+      "waydroid-extra/nixos-vendor-overlay" = lib.mkIf (cfg.fixYv12Import || cfg.externalCameraConfig != null) { source = vendorOverlay; };
     };
 
     # Only the D-Bus service starts at boot. Android starts on user demand.
     # Updating either image changes ExecStartPre and restarts the service.
     systemd.services.waydroid-container = {
       path = [ pkgs.diffutils pkgs.gnugrep ];
-      restartTriggers = [ propertiesFile ] ++ lib.optional cfg.fixYv12Import yv12Overlay;
+      restartTriggers = [ propertiesFile ] ++ lib.optional (cfg.fixYv12Import || cfg.externalCameraConfig != null) vendorOverlay;
       preStart = ''
         state=/var/lib/waydroid
         images=/etc/waydroid-extra/images

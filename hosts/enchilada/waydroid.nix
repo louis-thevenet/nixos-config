@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 
 {
-  imports = [ ../../modules/nixos/waydroid ];
+  imports = [ ../../modules/nixos/waydroid ./waydroid-camera.nix ];
 
   mobile.waydroid = {
     enable = true;
