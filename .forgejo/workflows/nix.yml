@@ -3,12 +3,11 @@ name: Nix builds
 on:
   push:
     branches:
-      - main
+      - '**'
   workflow_dispatch:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
     runs-on: nix
     strategy:
       fail-fast: false
@@ -33,7 +32,6 @@ jobs:
           nix build --no-update-lock-file ".#$target" --out-link "$roots/$HOST"
 
   dev-shell:
-    if: github.ref == 'refs/heads/main'
     runs-on: nix
     strategy:
       fail-fast: false
