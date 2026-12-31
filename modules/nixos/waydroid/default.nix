@@ -75,6 +75,22 @@ in
                          f.write(prop + "\n")
                  os.chmod(full_props_path, 0o644)
           '')
+          # Device nodes can appear after Waydroid initialization (e.g. cameras).
+          (pkgs.writeText "waydroid-refresh-device-nodes.patch" ''
+            --- a/tools/helpers/lxc.py
+            +++ b/tools/helpers/lxc.py
+            @@ -400,3 +400,10 @@
+             def start(args):
+            +    args.vendor_type = tools.config.load(args)["waydroid"]["vendor_type"]
+            +    nodes = generate_nodes_lxc_config(args)
+            +    lxc_path = tools.config.defaults["lxc"] + "/waydroid"
+            +    config_nodes_tmp_path = args.work + "/config_nodes"
+            +    with open(config_nodes_tmp_path, "w") as f:
+            +        f.writelines(node + "\n" for node in nodes)
+            +    os.replace(config_nodes_tmp_path, lxc_path + "/config_nodes")
+                 command = ["lxc-start", "-P", tools.config.defaults["lxc"],
+                            "-F", "-n", "waydroid", "--", "/init"]
+          '')
           (pkgs.writeText "waydroid-nixos-vendor-overlay.patch" ''
             --- a/tools/helpers/images.py
             +++ b/tools/helpers/images.py

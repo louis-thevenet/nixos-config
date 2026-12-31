@@ -24,12 +24,13 @@ let
     front = { number = 21; sensor = "0/camera@10"; };
     rear-secondary = { number = 22; sensor = "1/camera@10"; };
   };
-  caps = "video/x-raw,format=I420,width=1280,height=720,framerate=30/1";
+  # Match the colorimetry advertised by the fixed MJPG loopback format.
+  caps = "video/x-raw,format=I420,width=1280,height=720,framerate=30/1,colorimetry=2:4:7:1";
 in
 {
   boot.kernelModules = [ "v4l2loopback" ];
   boot.extraModprobeConfig = ''
-    options v4l2loopback devices=3 video_nr=20,21,22 card_label="Waydroid Rear,Waydroid Front,Waydroid Rear Secondary" exclusive_caps=1,1,1 max_buffers=4
+    options v4l2loopback devices=3 video_nr=20,21,22 card_label="Waydroid Rear,Waydroid Front,Waydroid Rear Secondary" exclusive_caps=0,0,0 max_buffers=4
   '';
 
   services.udev.extraRules = lib.concatMapStringsSep "\n" (camera:
@@ -45,6 +46,9 @@ in
       </Provider>
       <Device>
         <Orientation degree="90"/>
+        <!-- The GStreamer producer allocates two shared V4L2 buffers. -->
+        <NumVideoBuffers count="2"/>
+        <NumStillBuffers count="2"/>
         <FpsList>
           <Limit width="1280" height="720" fpsBound="30.0"/>
         </FpsList>
@@ -58,7 +62,7 @@ in
       unit = "dev-video${toString camera.number}.device";
       sensor = "/base/soc@0/cci@ac4a000/i2c-bus@${camera.sensor}";
       input = "libcamerasrc camera-name=${sensor} ! video/x-raw,width=1280,height=720,framerate=30/1 ! videoconvert";
-      output = "appsrc name=appsrc caps=${caps} ! jpegenc ! v4l2sink name=v4l2sink device=${device} sync=false";
+      output = "appsrc name=appsrc caps=${caps} ! jpegenc ! image/jpeg,parsed=true ! v4l2sink name=v4l2sink device=${device} sync=false";
     in
     lib.nameValuePair "waydroid-camera-${name}" {
       description = "On-demand Waydroid ${name} camera";
@@ -67,6 +71,7 @@ in
       after = [ unit ];
       bindsTo = [ unit ];
       partOf = [ "waydroid-container.service" ];
+      environment.GST_DEBUG = "V4L2_RELAYD:3";
       environment.XDG_CACHE_HOME = "/var/cache/waydroid-camera-${name}";
       environment.GST_PLUGIN_SYSTEM_PATH_1_0 = lib.makeSearchPathOutput "lib" "lib/gstreamer-1.0" [
         gst.gstreamer gst.gst-plugins-base gst.gst-plugins-good pkgs.libcamera
@@ -80,10 +85,19 @@ in
         RestartSec = 2;
         TimeoutStartSec = 15;
       };
-      # Exclusive capabilities only advertise capture after the relay sets its format.
+      # GStreamer maps both JPEG and MJPG to image/jpeg. Lock the loopback
+      # format to MJPG before opening the producer. Both capture and output
+      # capabilities must be advertised for the producer to open a locked node.
+      preStart = ''
+        ${pkgs.v4l-utils}/bin/v4l2-ctl -d ${device} -c keep_format=0
+        ${pkgs.v4l-utils}/bin/v4l2-ctl -d ${device} --set-fmt-video-out=width=1280,height=720,pixelformat=MJPG
+        ${pkgs.v4l-utils}/bin/v4l2-ctl -d ${device} -c keep_format=1
+      '';
+      # Wait for the producer to allocate its streaming buffers.
       postStart = ''
         for attempt in $(seq 1 50); do
-          if ${pkgs.v4l-utils}/bin/v4l2-ctl -d ${device} --get-fmt-video 2>/dev/null | grep -q "'MJPG'"; then
+          if test "$(cat /sys/class/video4linux/video${toString camera.number}/buffers)" -gt 0 &&
+             ${pkgs.v4l-utils}/bin/v4l2-ctl -d ${device} --get-fmt-video 2>/dev/null | grep -q "'MJPG'"; then
             exit 0
           fi
           sleep 0.2
