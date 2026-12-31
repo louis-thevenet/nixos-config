@@ -15,6 +15,8 @@ in
     ./hardware-configuration.nix
     ./sops.nix
     ./nextcloud.nix
+    ./glance.nix
+    ./anubis.nix
     ./collabora.nix
     ./jellyfin.nix
     ./nginx.nix

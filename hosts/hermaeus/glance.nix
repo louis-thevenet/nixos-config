@@ -7,6 +7,7 @@
 let
   host = "localhost";
   port = 4321;
+  youtubeChannelsFile = "/home/louis/Nextcloud/yt_channels.toml";
 in
 {
 
@@ -644,24 +645,26 @@ in
               }
             ];
           }
-          {
-            name = "Videos";
-            columns = [
-              {
-                size = "full";
-                widgets = lib.map (
-                  { name, value }:
-                  {
-                    type = "videos";
-                    title = name;
-                    channels = lib.catAttrs "url" value.channels;
-                    include-shorts = false;
-                    # video-url-template = "https://inv.nadeko.net/{VIDEO-ID}";
-                  }
-                ) (lib.attrsToList (fromTOML (builtins.readFile /home/louis/Nextcloud/yt_channels.toml)));
-              }
-            ];
-          }
+        ]
+        ++ lib.optional (builtins.pathExists youtubeChannelsFile) {
+          name = "Videos";
+          columns = [
+            {
+              size = "full";
+              widgets = lib.map (
+                { name, value }:
+                {
+                  type = "videos";
+                  title = name;
+                  channels = lib.catAttrs "url" value.channels;
+                  include-shorts = false;
+                  # video-url-template = "https://inv.nadeko.net/{VIDEO-ID}";
+                }
+              ) (lib.attrsToList (fromTOML (builtins.readFile youtubeChannelsFile)));
+            }
+          ];
+        }
+        ++ [
           {
             name = "Github";
             columns = [
