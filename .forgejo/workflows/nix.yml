@@ -47,4 +47,4 @@ jobs:
           set -eu
           roots="/var/lib/gitea-runner/hermaeus-nix/cache-roots/$GITHUB_REPOSITORY/dev-shell"
           mkdir -p "$roots"
-          nix build -L --no-update-lock-file ".#devShells.$SYSTEM.default" --out-link "$roots/$SYSTEM"
+          nix build -L --log-format raw --show-trace --no-update-lock-file ".#devShells.$SYSTEM.default" --out-link "$roots/$SYSTEM"
