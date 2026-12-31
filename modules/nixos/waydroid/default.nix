@@ -5,6 +5,7 @@ let
   package = config.virtualisation.waydroid.package;
   images = pkgs.callPackage ./images.nix { };
   systemImage = images.${cfg.systemType};
+  propertiesFile = pkgs.writeText "waydroid-nixos-properties.json" (builtins.toJSON cfg.properties);
   generation = pkgs.writeText "waydroid-generation" ''
     ${package}
     ${systemImage}
@@ -22,6 +23,12 @@ in
     description = "Android system image. GAPPS includes Google Play services.";
   };
 
+  options.mobile.waydroid.properties = lib.mkOption {
+    type = lib.types.attrsOf lib.types.str;
+    default = { };
+    description = "Android boot properties overridden by NixOS at each Waydroid session start.";
+  };
+
   config = lib.mkIf cfg.enable {
     assertions = [
       {
@@ -31,17 +38,42 @@ in
     ];
 
     virtualisation.waydroid.enable = true;
+    virtualisation.waydroid.package = lib.mkIf (cfg.properties != { }) (
+      (if config.networking.nftables.enable then pkgs.waydroid-nftables else pkgs.waydroid).overrideAttrs (old: {
+        # Merge declarative properties when generating the session's property file,
+        # so changing or removing an override needs no edits to waydroid.cfg.
+        patches = (old.patches or [ ]) ++ [
+          (pkgs.writeText "waydroid-nixos-properties.patch" ''
+            --- a/tools/helpers/images.py
+            +++ b/tools/helpers/images.py
+            @@ -157,4 +157,10 @@
+            +    if os.path.isfile("/etc/waydroid-extra/nixos-properties.json"):
+            +        with open("/etc/waydroid-extra/nixos-properties.json") as f:
+            +            overrides = json.load(f)
+            +        props = [prop for prop in props if prop.partition("=")[0] not in overrides]
+            +        props.extend(key + "=" + value for key, value in overrides.items())
+            +
+                 with open(full_props_path, "w") as f:
+                     for prop in props:
+                         f.write(prop + "\n")
+                 os.chmod(full_props_path, 0o644)
+          '')
+        ];
+      })
+    );
 
     # This upstream preinstalled-image location disables Waydroid's OTA fetches.
     environment.etc = {
       "waydroid-extra/images/system.img".source = systemImage;
       "waydroid-extra/images/vendor.img".source = images.vendor;
+      "waydroid-extra/nixos-properties.json".source = propertiesFile;
     };
 
     # Only the D-Bus service starts at boot. Android starts on user demand.
     # Updating either image changes ExecStartPre and restarts the service.
     systemd.services.waydroid-container = {
       path = [ pkgs.diffutils pkgs.gnugrep ];
+      restartTriggers = [ propertiesFile ];
       preStart = ''
         state=/var/lib/waydroid
         images=/etc/waydroid-extra/images

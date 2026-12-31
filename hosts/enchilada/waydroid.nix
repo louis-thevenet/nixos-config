@@ -6,6 +6,9 @@
   mobile.waydroid = {
     enable = true;
     systemType = "GAPPS";
+    # Avoid SurfaceFlinger's SkiaGL import abort while retaining Mesa acceleration.
+    # https://github.com/waydroid/waydroid/issues/2339
+    properties."debug.renderengine.backend" = "threaded";
     defaultBrowser = "org.mozilla.firefox";
     inputMethod = {
       id = "com.android.inputmethod.latin/.LatinIME";
