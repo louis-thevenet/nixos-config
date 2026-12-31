@@ -6,6 +6,7 @@ let
   images = pkgs.callPackage ./images.nix { };
   systemImage = images.${cfg.systemType};
   yv12Overlay = pkgs.callPackage ./yv12-gralloc.nix { inherit systemImage; vendorImage = images.vendor; };
+  yv12MapperOverlay = pkgs.callPackage ./yv12-mapper.nix { vendorImage = images.vendor; };
   vendorOverlay = pkgs.runCommand "waydroid-vendor-overlay" { } (''
     mkdir -p "$out"
   '' + lib.optionalString cfg.fixYv12Import ''
@@ -13,6 +14,8 @@ let
     chmod -R u+w "$out"
   '' + lib.optionalString (cfg.externalCameraConfig != null) ''
     install -Dm644 ${cfg.externalCameraConfig} "$out/etc/external_camera_config.xml"
+  '' + lib.optionalString (cfg.externalCameraConfig != null && cfg.fixYv12Import) ''
+    cp -a ${yv12MapperOverlay}/. "$out/"
   '');
   propertiesFile = pkgs.writeText "waydroid-nixos-properties.json" (builtins.toJSON cfg.properties);
   generation = pkgs.writeText "waydroid-generation" ''
