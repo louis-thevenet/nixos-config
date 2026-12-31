@@ -29,7 +29,7 @@ jobs:
             nixos) target="nixosConfigurations.$HOST.config.system.build.toplevel" ;;
             home-manager) target="homeConfigurations.louis@$HOST.activationPackage" ;;
           esac
-          nix build --no-update-lock-file ".#$target" --out-link "$roots/$HOST"
+          nix build -L --no-update-lock-file ".#$target" --out-link "$roots/$HOST"
 
   dev-shell:
     runs-on: nix
@@ -47,4 +47,4 @@ jobs:
           set -eu
           roots="/var/lib/gitea-runner/hermaeus-nix/cache-roots/$GITHUB_REPOSITORY/dev-shell"
           mkdir -p "$roots"
-          nix build --no-update-lock-file ".#devShells.$SYSTEM.default" --out-link "$roots/$SYSTEM"
+          nix build -L --no-update-lock-file ".#devShells.$SYSTEM.default" --out-link "$roots/$SYSTEM"
