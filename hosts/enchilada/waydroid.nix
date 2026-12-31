@@ -9,6 +9,9 @@
     # Avoid SurfaceFlinger's SkiaGL import abort while retaining Mesa acceleration.
     # https://github.com/waydroid/waydroid/issues/2339
     properties."debug.renderengine.backend" = "threaded";
+    # Repair the single-fd YV12 layout reported to Mesa by minigbm.
+    # https://github.com/waydroid/waydroid/issues/2454
+    fixYv12Import = true;
     defaultBrowser = "org.mozilla.firefox";
     inputMethod = {
       id = "com.android.inputmethod.latin/.LatinIME";

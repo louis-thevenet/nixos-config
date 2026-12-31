@@ -5,6 +5,7 @@ let
   package = config.virtualisation.waydroid.package;
   images = pkgs.callPackage ./images.nix { };
   systemImage = images.${cfg.systemType};
+  yv12Overlay = pkgs.callPackage ./yv12-gralloc.nix { inherit systemImage; vendorImage = images.vendor; };
   propertiesFile = pkgs.writeText "waydroid-nixos-properties.json" (builtins.toJSON cfg.properties);
   generation = pkgs.writeText "waydroid-generation" ''
     ${package}
@@ -29,6 +30,8 @@ in
     description = "Android boot properties overridden by NixOS at each Waydroid session start.";
   };
 
+  options.mobile.waydroid.fixYv12Import = lib.mkEnableOption "repair YV12 buffer metadata for the pinned ARM64 minigbm HAL";
+
   config = lib.mkIf cfg.enable {
     assertions = [
       {
@@ -38,7 +41,7 @@ in
     ];
 
     virtualisation.waydroid.enable = true;
-    virtualisation.waydroid.package = lib.mkIf (cfg.properties != { }) (
+    virtualisation.waydroid.package = lib.mkIf (cfg.properties != { } || cfg.fixYv12Import) (
       (if config.networking.nftables.enable then pkgs.waydroid-nftables else pkgs.waydroid).overrideAttrs (old: {
         # Merge declarative properties when generating the session's property file,
         # so changing or removing an override needs no edits to waydroid.cfg.
@@ -58,6 +61,18 @@ in
                          f.write(prop + "\n")
                  os.chmod(full_props_path, 0o644)
           '')
+          (pkgs.writeText "waydroid-nixos-vendor-overlay.patch" ''
+            --- a/tools/helpers/images.py
+            +++ b/tools/helpers/images.py
+            @@ -180,4 +180,6 @@
+                 if cfg["waydroid"]["mount_overlays"] == "True":
+            -        helpers.mount.mount_overlay(args, [tools.config.defaults["overlay"] + "/vendor",
+            +        nixos_overlay = "/etc/waydroid-extra/nixos-vendor-overlay"
+            +        lower_dirs = [nixos_overlay] if os.path.isdir(nixos_overlay) else []
+            +        helpers.mount.mount_overlay(args, lower_dirs + [tools.config.defaults["overlay"] + "/vendor",
+                                                        tools.config.defaults["rootfs"] + "/vendor"],
+                                                 tools.config.defaults["rootfs"] + "/vendor",
+          '')
         ];
       })
     );
@@ -67,13 +82,14 @@ in
       "waydroid-extra/images/system.img".source = systemImage;
       "waydroid-extra/images/vendor.img".source = images.vendor;
       "waydroid-extra/nixos-properties.json".source = propertiesFile;
+      "waydroid-extra/nixos-vendor-overlay" = lib.mkIf cfg.fixYv12Import { source = yv12Overlay; };
     };
 
     # Only the D-Bus service starts at boot. Android starts on user demand.
     # Updating either image changes ExecStartPre and restarts the service.
     systemd.services.waydroid-container = {
       path = [ pkgs.diffutils pkgs.gnugrep ];
-      restartTriggers = [ propertiesFile ];
+      restartTriggers = [ propertiesFile ] ++ lib.optional cfg.fixYv12Import yv12Overlay;
       preStart = ''
         state=/var/lib/waydroid
         images=/etc/waydroid-extra/images
