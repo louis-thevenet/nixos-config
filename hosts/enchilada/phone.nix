@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./kernel.nix
     ./battery.nix
     ./camera.nix
     ./modem.nix
