@@ -12,6 +12,8 @@
     # Repair the single-fd YV12 layout reported to Mesa by minigbm.
     # https://github.com/waydroid/waydroid/issues/2454
     fixYv12Import = true;
+    # Instagram's background warming broadcast times out across LXC freeze/thaw.
+    componentStates."com.instagram.android/com.instagram.util.startup.appwarmer.KeepWarmReceiver" = "disabled";
     defaultBrowser = "org.mozilla.firefox";
     inputMethod = {
       id = "com.android.inputmethod.latin/.LatinIME";

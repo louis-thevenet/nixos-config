@@ -26,6 +26,12 @@ in
     description = "Google Play package IDs to download and install if missing.";
   };
 
+  options.mobile.waydroid.componentStates = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.enum [ "default" "enabled" "disabled" ]);
+    default = { };
+    description = "Android component states for user 0, keyed by package/component. Set a component to default to restore its manifest-defined state.";
+  };
+
   options.mobile.waydroid.autofillService = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;
@@ -50,7 +56,7 @@ in
   };
 
   config = lib.mkIf (cfg.enable && (
-    cfg.apps != { } || cfg.playStoreApps != [ ] || cfg.autofillService != null || cfg.inputMethod != null || cfg.defaultBrowser != null
+    cfg.apps != { } || cfg.playStoreApps != [ ] || cfg.autofillService != null || cfg.inputMethod != null || cfg.defaultBrowser != null || cfg.componentStates != { }
   )) {
     users.groups.waydroid-download = lib.mkIf (cfg.playStoreApps != [ ]) { };
     users.users.waydroid-download = lib.mkIf (cfg.playStoreApps != [ ]) {
@@ -182,6 +188,14 @@ in
         }
         ${lib.concatStrings (lib.mapAttrsToList install cfg.apps)}
         ${lib.concatMapStringsSep "\n" (name: "run_install install_play_app ${lib.escapeShellArg name}") cfg.playStoreApps}
+        ${lib.concatStringsSep "\n" (lib.mapAttrsToList (component: state: ''
+          if ! android /system/bin/cmd package ${
+            { default = "default-state"; enabled = "enable"; disabled = "disable"; }.${state}
+          } --user 0 ${lib.escapeShellArg component}; then
+            printf 'Failed to set Android component state for %s\n' ${lib.escapeShellArg component} >&2
+            failed=1
+          fi
+        '') cfg.componentStates)}
         ${lib.optionalString (cfg.defaultBrowser != null) ''
           browser=${lib.escapeShellArg cfg.defaultBrowser}
           if [ -n "$(version "$browser")" ]; then
