@@ -7,6 +7,7 @@
 let
   host = "localhost";
   port = 4321;
+  network = import ../common/ai-network.nix;
   youtubeChannelsFile = "/home/louis/Nextcloud/yt_channels.toml";
 in
 {
@@ -94,7 +95,7 @@ in
                     hour-format = "24h";
                     hide-location = false;
                     show-area-name = true;
-                    location = "Paris, France";
+                    location = "Maurepas, Île-de-France Region, France";
                   }
                   {
                     type = "bookmarks"; # https://github.com/glanceapp/glance/blob/main/docs/configuration.md#bookmarks
@@ -108,14 +109,19 @@ in
                             icon = "si:github";
                           }
                           {
-                            title = "Jellyfin";
-                            url = "https://jellyfin.ltvnt.com";
-                            icon = "si:spotify";
+                            title = "Nextcloud";
+                            url = "https://nc.ltvnt.com";
+                            icon = "si:nextcloud";
                           }
                           {
-                            title = "Firefly";
-                            url = "https://firefly.ltvnt.com";
-                            icon = "si:fireflyiii";
+                            title = "Open WebUI";
+                            url = "https://ai.ltvnt.com";
+                            icon = "si:openwebui";
+                          }
+                          {
+                            title = "Vikunja";
+                            url = "https://tasks.ltvnt.com";
+                            icon = "si:vikunja";
                           }
                           {
                             title = "Proton Mail";
@@ -130,69 +136,9 @@ in
 
                         ];
                       }
-                      {
-                        title = "N7";
-                        links = [
-                          {
-                            title = "Moodle";
-                            url = "https://moodle.inp-toulouse.fr/login/index.php";
-                            icon = "si:moodle";
-                          }
-                          {
-                            title = "Planète INP";
-                            url = "http://planete.inp-toulouse.fr";
-                            icon = "si:planet";
-                          }
-                        ];
-                      }
-                      {
-                        title = "ETS";
-                        links = [
-                          {
-                            title = "Moodle";
-                            url = "https://ena.etsmtl.ca/my/";
-                            icon = "si:moodle";
-                          }
-                          {
-                            title = "Mon ETS";
-                            url = "https://portail.etsmtl.ca/home";
-                            icon = "si:planet";
-                          }
-                        ];
-                      }
                     ];
                   }
-                  {
-                    type = "monitor";
-                    cache = "1m";
-                    title = "Services";
-                    sites = [
-                      {
-                        title = "Blog";
-                        url = "https://blog.ltvnt.com";
-                      }
-                      {
-                        title = "Nextcloud";
-                        url = "https://nc.ltvnt.com";
-                      }
-                      {
-                        title = "Firefly";
-                        url = "https://firefly.ltvnt.com";
-                      }
-                      {
-                        title = "Karakeep";
-                        url = "https://karakeep.ltvnt.com";
-                      }
-                      {
-                        title = "Jellyfin";
-                        url = "https://jellyfin.ltvnt.com";
-                      }
-                      {
-                        title = "Matrix";
-                        url = "https://matrix.ltvnt.com";
-                      }
-                    ];
-                  }
+
                 ];
               }
               {
@@ -645,6 +591,88 @@ in
               }
             ];
           }
+          {
+            name = "Services";
+            width = "slim";
+            columns = [
+              {
+                size = "full";
+                widgets = [
+                  {
+                    type = "monitor";
+                    cache = "1m";
+                    title = "Services";
+                    sites = [
+                      {
+                        title = "Nextcloud";
+                        url = "https://nc.ltvnt.com";
+                        check-url = "https://nc.ltvnt.com/status.php";
+                      }
+                      {
+                        title = "Open WebUI";
+                        url = "https://ai.ltvnt.com";
+                        check-url = "https://ai.ltvnt.com/health";
+                      }
+                      {
+                        title = "Vikunja";
+                        url = "https://tasks.ltvnt.com";
+                        check-url = "https://tasks.ltvnt.com/api/v1/info";
+                      }
+                      {
+                        title = "Jellyfin";
+                        url = "https://jellyfin.ltvnt.com";
+                        check-url = "https://jellyfin.ltvnt.com/health";
+                      }
+                      {
+                        title = "Matrix";
+                        url = "https://matrix.ltvnt.com";
+                        check-url = "https://matrix.ltvnt.com/_matrix/client/versions";
+                      }
+                      {
+                        title = "Collabora Online";
+                        url = "https://office.ltvnt.com";
+                        check-url = "https://office.ltvnt.com/hosting/discovery";
+                      }
+                      {
+                        title = "Forgejo";
+                        url = "https://git.ltvnt.com";
+                        check-url = "https://git.ltvnt.com/api/v1/version";
+                      }
+                      {
+                        title = "Harmonia";
+                        url = "https://nix.ltvnt.com";
+                        check-url = "https://nix.ltvnt.com/nix-cache-info";
+                      }
+                      {
+                        title = "Uptime Kuma";
+                        url = "https://uptime.ltvnt.com";
+                      }
+                      {
+                        title = "ntfy";
+                        url = "https://ntfy.ltvnt.com";
+                        check-url = "https://ntfy.ltvnt.com/v1/health";
+                      }
+                      {
+                        title = "Ollama (Hermaeus)";
+                        url = "https://ai.ltvnt.com";
+                        check-url = "http://127.0.0.1:11434/api/tags";
+                      }
+                      {
+                        title = "Ollama (Magnus)";
+                        url = "https://ai.ltvnt.com";
+                        check-url = "http://127.0.0.1:${toString network.magnusProxyPort}/api/tags";
+                      }
+                      {
+                        title = "SearXNG";
+                        url = "https://ai.ltvnt.com";
+                        check-url = "http://127.0.0.1:8888/";
+                      }
+                    ];
+                  }
+                ];
+              }
+            ];
+          }
         ]
         ++ lib.optional (builtins.pathExists youtubeChannelsFile) {
           name = "Videos";
@@ -663,44 +691,7 @@ in
               ) (lib.attrsToList (fromTOML (builtins.readFile youtubeChannelsFile)));
             }
           ];
-        }
-        ++ [
-          {
-            name = "Github";
-            columns = [
-              {
-                size = "small";
-                widgets = [
-                  {
-                    type = "releases";
-                    collapse-after = 999;
-                    # Some stuff I need to keep track of (mostly the package I maintain in nixpkgs)
-                    repositories = [
-                      "Skardyy/mcat"
-                      "bodo-run/yek"
-                      "alexpasmantier/television"
-                      "Thumuss/utpm"
-                      "nik-rev/patchy"
-                      "guilhermeprokisch/see"
-                    ];
-                  }
-                ];
-              }
-              {
-                size = "full";
-                widgets = [
-                  {
-                    type = "repository";
-                    repository = "louis-thevenet/N7";
-                    pull-requests-limit = 5;
-                    issues-limit = 5;
-                    commits-limit = 5;
-                  }
-                ];
-              }
-            ];
-          }
-        ];
+        };
       };
     };
   };
