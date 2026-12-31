@@ -43,6 +43,7 @@ in
       # obsidian
       # lmstudio
       # nodejs # for mcp servers
+      chatgpt
       nextcloud-client
     ]
   );
