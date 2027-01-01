@@ -6,6 +6,8 @@
   mobile.waydroid = {
     enable = true;
     systemType = "GAPPS";
+    # Keep Android running for background push notifications while the host is awake.
+    properties."persist.waydroid.suspend" = "false";
     feedbackProfileUser = "louis";
     # Avoid SurfaceFlinger's SkiaGL import abort while retaining Mesa acceleration.
     # https://github.com/waydroid/waydroid/issues/2339
