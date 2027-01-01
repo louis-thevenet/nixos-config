@@ -5,7 +5,9 @@
 
   mobile.waydroid = {
     enable = true;
-    systemType = "VANILLA";
+    systemType = "GAPPS";
+    # Keep Android running for background push notifications while the host is awake.
+    properties."persist.waydroid.suspend" = "false";
     feedbackProfileUser = "louis";
     # Avoid SurfaceFlinger's SkiaGL import abort while retaining Mesa acceleration.
     # https://github.com/waydroid/waydroid/issues/2339
@@ -45,6 +47,26 @@
       };
     };
   };
+  # Android sees a permanent Ethernet connection even when the host loses Wi-Fi.
+  # Refresh its link after the host reconnects so background push clients reconnect.
+  networking.networkmanager.dispatcherScripts = [
+    {
+      source = pkgs.writeShellScript "waydroid-network-reconnect" ''
+        if [ "$2" != up ] || [ "$1" = waydroid0 ]; then
+          exit 0
+        fi
+        if [ "$(${pkgs.lxc}/bin/lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH 2>/dev/null)" != RUNNING ]; then
+          exit 0
+        fi
+        ${pkgs.coreutils}/bin/timeout 15 ${pkgs.lxc}/bin/lxc-attach -P /var/lib/waydroid/lxc -n waydroid --clear-env -- /system/bin/sh -c '
+          /system/bin/ip link set eth0 down &&
+          /system/bin/sleep 1 &&
+          /system/bin/ip link set eth0 up
+        '
+      '';
+    }
+  ];
+
   environment.systemPackages = [
     (pkgs.makeDesktopItem {
       name = "waydroid-firefox-browser";
