@@ -6,6 +6,22 @@
   mobile.waydroid = {
     enable = true;
     systemType = "VANILLA";
+    # Keep Android running for background push notifications while the host is awake.
+    properties."persist.waydroid.suspend" = "false";
+    apps."com.google.android.gms" = {
+      versionCode = 252432038;
+      apk = pkgs.fetchurl {
+        url = "https://github.com/microg/GmsCore/releases/download/v0.3.19.252432/com.google.android.gms-252432038.apk";
+        sha256 = "9538d04e2a9dec0d4bc6bf1fdc6f10fa1d538633b5c2bef828f4225ab3fe2390";
+      };
+    };
+    apps."com.android.vending" = {
+      versionCode = 85222538;
+      apk = pkgs.fetchurl {
+        url = "https://github.com/microg/GmsCore/releases/download/v0.3.19.252432/com.android.vending-85222538.apk";
+        sha256 = "8d4cd000ea32321e6a26f5aa81781d38f9a245420a46061122564b7d284fc82e";
+      };
+    };
     feedbackProfileUser = "louis";
     # Avoid SurfaceFlinger's SkiaGL import abort while retaining Mesa acceleration.
     # https://github.com/waydroid/waydroid/issues/2339
