@@ -30,6 +30,9 @@
       "com.spotify.music"
       "org.mozilla.firefox"
       "com.whatsapp"
+      "com.openai.chatgpt"
+      "com.amazon.mShop.android.shopping"
+      "fr.leboncoin"
     ];
     autofillService = "com.hegocre.nextcloudpasswords/.services.autofill.NCPAutofillService";
     apps."com.hegocre.nextcloudpasswords" = {

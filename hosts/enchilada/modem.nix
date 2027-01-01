@@ -2,6 +2,8 @@
 
 {
   programs.calls.enable = true;
+  services.mmsd.enable = true;
+  systemd.user.services.mmsd.wantedBy = [ "default.target" ];
 
   # Restore the tested RED by SFR IMS setup after the SIM is unlocked.
   mobile.quirks.qualcomm.sdm845-modem.volte = {

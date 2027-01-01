@@ -60,9 +60,10 @@ in
     "sm.puri.Chatty-daemon" = {
       Unit = {
         Description = "SMS/MMS, Matrix and XMPP chat application (daemon mode)";
+        Wants = [ "mmsd.service" ];
         PartOf = [ "gnome-session.target" ];
         Requisite = [ "gnome-session-initialized.target" ];
-        After = [ "gnome-session-initialized.target" ];
+        After = [ "gnome-session-initialized.target" "mmsd.service" ];
       };
       Service = {
         BusName = "sm.puri.Chatty";
@@ -114,6 +115,11 @@ in
   };
 
   dconf.settings = {
+    "sm/puri/phosh/plugins".quick-settings = [
+      "wifi-hotspot-quick-setting"
+      "mobile-data-quick-setting"
+      "caffeine-quick-setting"
+    ];
     "org/gnome/desktop/input-sources".sources = [
       (lib.hm.gvariant.mkTuple [ "xkb" "fr" ])
     ];
