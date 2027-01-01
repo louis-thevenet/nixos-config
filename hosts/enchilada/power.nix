@@ -8,11 +8,13 @@
   ];
 
   # The SDM845 Wi-Fi driver supports packet patterns, but not the "any" trigger.
-  networking.networkmanager.settings.connection."wifi.wake-on-wlan" = 32768;
+  networking.networkmanager.settings.connection."wifi.wake-on-wlan" = 8;
   networking.networkmanager.dispatcherScripts = [
     {
       source = pkgs.writeShellScript "wifi-packet-wakeup" ''
         if [ "$1" = wlan0 ] && [ "$2" = up ]; then
+          # NetworkManager enables WoWLAN on the connection; replace its magic
+          # packet trigger with the push traffic patterns.
           # Match TCP source ports 5228-5230 (FCM), with fixed IP headers.
           ${pkgs.iw}/bin/iw phy phy0 wowlan enable patterns \
             12+08:00:45:-:-:-:-:-:-:-:-:06:-:-:-:-:-:-:-:-:-:-:14:6c \
