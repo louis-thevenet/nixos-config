@@ -6,6 +6,10 @@
     group = "users";
   };
 
+  services.displayManager.phrog.enable = true;
+  # The Phosh session is launched by greetd after authentication.
+  systemd.services.phosh.enable = false;
+
   services.xserver.xkb.layout = "fr";
 
   nixpkgs.overlays = [
