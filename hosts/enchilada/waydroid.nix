@@ -5,7 +5,7 @@
 
   mobile.waydroid = {
     enable = true;
-    systemType = "GAPPS";
+    systemType = "VANILLA";
     feedbackProfileUser = "louis";
     # Avoid SurfaceFlinger's SkiaGL import abort while retaining Mesa acceleration.
     # https://github.com/waydroid/waydroid/issues/2339
