@@ -6,7 +6,7 @@
       settings."org/gnome/desktop/session".idle-delay = lib.gvariant.mkUint32 30;
       settings."org/gnome/settings-daemon/plugins/power" = {
         sleep-inactive-ac-type = "nothing";
-        sleep-inactive-battery-timeout = 60;
+        sleep-inactive-battery-timeout = lib.gvariant.mkInt32 60;
       };
     }
   ];
