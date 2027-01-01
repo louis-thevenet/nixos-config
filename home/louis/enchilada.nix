@@ -2,6 +2,7 @@
 let
   phoneApps = with pkgs; [
     chatty
+    ente-auth
     snapshot
     nautilus
     loupe
