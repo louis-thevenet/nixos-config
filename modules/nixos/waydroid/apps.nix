@@ -176,6 +176,12 @@ in
         wait_running || exit 0
         until [ "$(android /system/bin/getprop sys.boot_completed 2>/dev/null)" = 1 ]; do
           test -e ${network} || exit 0
+          # Some phone bootloaders expose charger mode in the host cmdline.
+          # Android init can inherit it and wait indefinitely for a full boot.
+          if [ "$(android /system/bin/getprop ro.bootmode 2>/dev/null)" = charger ] &&
+             [ "$(android /system/bin/getprop sys.boot_from_charger_mode 2>/dev/null)" != 1 ]; then
+            android /system/bin/setprop sys.boot_from_charger_mode 1 || true
+          fi
           sleep 3
         done
         failed=0
