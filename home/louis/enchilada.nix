@@ -3,6 +3,7 @@ let
   phoneApps = with pkgs; [
     chatty
     ente-auth
+    nextcloud-password-client
     snapshot
     nautilus
     loupe

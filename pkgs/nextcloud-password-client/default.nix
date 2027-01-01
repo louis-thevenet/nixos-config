@@ -6,6 +6,8 @@
   autoPatchelfHook,
   makeWrapper,
   wrapGAppsHook3,
+  python3,
+  roboto,
   gtk3,
   glib,
   fontconfig,
@@ -43,7 +45,7 @@ stdenv.mkDerivation {
   };
   sourceRoot = ".";
 
-  nativeBuildInputs = [ autoPatchelfHook makeWrapper wrapGAppsHook3 ];
+  nativeBuildInputs = [ autoPatchelfHook makeWrapper wrapGAppsHook3 python3 ];
   buildInputs = [
     stdenv.cc.cc.lib
     gtk3
@@ -66,6 +68,28 @@ stdenv.mkDerivation {
     mkdir -p "$bundle" "$out/bin"
     cp -r nextcloud_password_client lib data "$bundle/"
 
+    fontDirectory="$bundle/data/flutter_assets/fonts"
+    install -Dm644 ${roboto}/share/fonts/truetype/Roboto-Regular.ttf \
+      "$fontDirectory/Roboto-Regular.ttf"
+    install -Dm644 ${roboto}/share/fonts/truetype/Roboto-Bold.ttf \
+      "$fontDirectory/Roboto-Bold.ttf"
+    python3 - "$bundle/data/flutter_assets/FontManifest.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+manifest_path = Path(sys.argv[1])
+manifest = json.loads(manifest_path.read_text())
+manifest.append({
+    "family": "Roboto",
+    "fonts": [
+        {"asset": "fonts/Roboto-Regular.ttf", "weight": 400},
+        {"asset": "fonts/Roboto-Bold.ttf", "weight": 700},
+    ],
+})
+manifest_path.write_text(json.dumps(manifest, separators=(",", ":")))
+PY
+
     install -Dm644 ${source}/desktop_files/${desktopId}.desktop \
       "$out/share/applications/${desktopId}.desktop"
     install -Dm644 ${source}/desktop_files/npc_logo.svg \
@@ -73,18 +97,15 @@ stdenv.mkDerivation {
     install -Dm644 ${source}/desktop_files/${desktopId}.metainfo.xml \
       "$out/share/metainfo/${desktopId}.metainfo.xml"
 
+    makeWrapper "$bundle/nextcloud_password_client" \
+      "$out/bin/nextcloud_password_client" \
+      --prefix LD_LIBRARY_PATH : "$bundle/lib:${lib.makeLibraryPath [ libglvnd zlib ]}"
+
     runHook postInstall
   '';
 
   preFixup = ''
     addAutoPatchelfSearchPath "$out/libexec/nextcloud-password-client/lib"
-  '';
-
-  postFixup = ''
-    makeWrapper "$out/libexec/nextcloud-password-client/nextcloud_password_client" \
-      "$out/bin/nextcloud_password_client" \
-      "''${gappsWrapperArgs[@]}" \
-      --prefix LD_LIBRARY_PATH : "$out/libexec/nextcloud-password-client/lib:${lib.makeLibraryPath [ libglvnd zlib ]}"
   '';
 
   meta = {
