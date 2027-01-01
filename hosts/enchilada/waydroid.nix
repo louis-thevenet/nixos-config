@@ -73,6 +73,7 @@
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     serviceConfig = {
+      ExecStartPre = "${pkgs.glib}/bin/gdbus wait --session --timeout=60 org.freedesktop.Notifications";
       ExecStart = "${lib.getExe config.virtualisation.waydroid.package} session start";
       Restart = "on-failure";
       RestartSec = 5;
