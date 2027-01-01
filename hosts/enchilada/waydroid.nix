@@ -52,7 +52,7 @@
   networking.networkmanager.dispatcherScripts = [
     {
       source = pkgs.writeShellScript "waydroid-network-reconnect" ''
-        if [ "$2" != up ] || [ "$1" = waydroid0 ]; then
+        if [ "$2" != up ] || { [ "$1" != wlan0 ] && [ "$1" != qrtr0 ] && [ "$1" != rmnet_ipa0 ]; }; then
           exit 0
         fi
         if [ "$(${pkgs.lxc}/bin/lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH 2>/dev/null)" != RUNNING ]; then
@@ -73,7 +73,10 @@
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     serviceConfig = {
-      ExecStartPre = "${pkgs.glib}/bin/gdbus wait --session --timeout=60 org.freedesktop.Notifications";
+      ExecStartPre = [
+        "${pkgs.glib}/bin/gdbus wait --session --timeout=60 org.freedesktop.Notifications"
+        "${pkgs.networkmanager}/bin/nm-online --timeout=60"
+      ];
       ExecStart = "${lib.getExe config.virtualisation.waydroid.package} session start";
       Restart = "on-failure";
       RestartSec = 5;
