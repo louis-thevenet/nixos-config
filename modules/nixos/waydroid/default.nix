@@ -25,7 +25,7 @@ let
   '';
 in
 {
-  imports = [ ./apps.nix ./firewall.nix ];
+  imports = [ ./apps.nix ./firewall.nix ./ringer.nix ];
 
   options.mobile.waydroid.enable = lib.mkEnableOption "Waydroid with pinned ARM64 LineageOS images";
 
