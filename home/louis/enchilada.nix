@@ -88,9 +88,8 @@ in
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
-      "text/html" = "firefox.desktop";
-      "x-scheme-handler/http" = "firefox.desktop";
-      "x-scheme-handler/https" = "firefox.desktop";
+      "x-scheme-handler/http" = "waydroid-firefox-browser.desktop";
+      "x-scheme-handler/https" = "waydroid-firefox-browser.desktop";
     };
   };
 
