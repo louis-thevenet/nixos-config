@@ -10,6 +10,7 @@
     ../common/optional/stylix.nix
     ./hardware-configuration.nix
     ./desktop.nix
+    ./firefox.nix
     ./phone.nix
     ./sunshine.nix
     ./waydroid.nix

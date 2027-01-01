@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   imports = [ ../../modules/nixos/waydroid ./waydroid-camera.nix ];
@@ -14,7 +14,6 @@
     fixYv12Import = true;
     # Instagram's background warming broadcast times out across LXC freeze/thaw.
     componentStates."com.instagram.android/com.instagram.util.startup.appwarmer.KeepWarmReceiver" = "disabled";
-    defaultBrowser = "org.mozilla.firefox";
     inputMethod = {
       id = "com.android.inputmethod.latin/.LatinIME";
       subtypeId = 843948332; # French AZERTY (0x324da12c in LineageOS 20).
@@ -25,7 +24,6 @@
       "ch.protonmail.android"
       "com.instagram.android"
       "com.spotify.music"
-      "org.mozilla.firefox"
       "com.whatsapp"
     ];
     autofillService = "com.hegocre.nextcloudpasswords/.services.autofill.NCPAutofillService";
@@ -44,23 +42,6 @@
       };
     };
   };
-  environment.systemPackages = [
-    (pkgs.makeDesktopItem {
-      name = "waydroid-firefox-browser";
-      desktopName = "Firefox (Waydroid)";
-      exec = "${pkgs.writeShellScript "waydroid-firefox" ''
-        exec ${lib.getExe config.virtualisation.waydroid.package} app intent android.intent.action.VIEW "''${1:-https://db.ltvnt.com}"
-      ''} %u";
-      icon = "web-browser";
-      categories = [ "Network" "WebBrowser" ];
-      mimeTypes = [ "x-scheme-handler/http" "x-scheme-handler/https" ];
-    })
-  ];
-  xdg.mime.defaultApplications = {
-    "x-scheme-handler/http" = "waydroid-firefox-browser.desktop";
-    "x-scheme-handler/https" = "waydroid-firefox-browser.desktop";
-  };
-
   # Remove the overlay left by the former experimental loopback camera.
   systemd.services.waydroid-container.preStart = lib.mkBefore ''
     overlay=/var/lib/waydroid/overlay/vendor/etc/external_camera_config.xml
