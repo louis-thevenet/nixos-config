@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
 {
   services.desktopManager.phosh = {
@@ -6,7 +6,10 @@
     group = "users";
   };
 
-  services.displayManager.phrog.enable = true;
+  services.displayManager.phrog = {
+    enable = true;
+    osk.package = pkgs.stevia;
+  };
   # The Phosh session is launched by greetd after authentication.
   systemd.services.phosh.enable = false;
 
