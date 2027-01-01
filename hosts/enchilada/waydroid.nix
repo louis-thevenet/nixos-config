@@ -67,6 +67,18 @@
     }
   ];
 
+  # Start Android in the background when the Phosh session is ready.
+  systemd.user.services.waydroid-session = {
+    description = "Waydroid background session";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${lib.getExe config.virtualisation.waydroid.package} session start";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+  };
+
   environment.systemPackages = [
     (pkgs.makeDesktopItem {
       name = "waydroid-firefox-browser";
