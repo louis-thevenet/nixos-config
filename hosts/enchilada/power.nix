@@ -3,7 +3,10 @@
 {
   programs.dconf.profiles.user.databases = [
     {
-      settings."org/gnome/settings-daemon/plugins/power".sleep-inactive-ac-type = "nothing";
+      settings."org/gnome/settings-daemon/plugins/power" = {
+        sleep-inactive-ac-type = "nothing";
+        sleep-inactive-battery-timeout = 60;
+      };
     }
   ];
 
