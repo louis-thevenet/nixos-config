@@ -115,6 +115,8 @@ in
   };
 
   dconf.settings = {
+    # Sunshine exposes a virtual hardware keyboard even without a physical keyboard.
+    "mobi/phosh/osk".ignore-hw-keyboards = true;
     "sm/puri/phosh/plugins".quick-settings = [
       "wifi-hotspot-quick-setting"
       "mobile-data-quick-setting"
